@@ -3,9 +3,25 @@ window.AfterimageWard = (function () {
   let staticLvl = 0, halluTimer = 0, halluActive = false, stepCd = 0;
   let px = 140, py = 140, facing = 1, walkBob = 0, fwd = 0, str = 0;
   let rooms = [], items = [], stations = [], exitDoor = null;
-  let canvas, ctx, sCanvas, sCtx, animId, lastT = 0, aCtx = null;
-  let halluImg = null, charImg = null;
+  let canvas, ctx, sCanvas, sCtx, animId, lastT = 0, aCtx = null, halluSprite = null;
   const TILE = 84, COLS = 13, ROWS = 9, NEED = 2;
+
+  function makeTransparentSprite(src) {
+    const img = new Image();
+    img.src = src;
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0);
+      const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] > 238 && d[i + 1] > 238 && d[i + 2] > 238) d[i + 3] = 0;
+      }
+      x.putImageData(id, 0, 0);
+      halluSprite = c;
+    };
+  }
 
   function beep(freq, dur, type, vol) {
     if (!aCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) aCtx = new Ctx(); }
@@ -22,8 +38,7 @@ window.AfterimageWard = (function () {
     for (let r = 0; r < ROWS; r++) {
       const row = [];
       for (let c = 0; c < COLS; c++) {
-        if (r === 0 || c === 0 || r === ROWS - 1 || c === COLS - 1 || (r % 2 === 0 && c % 2 === 0)) row.push(1);
-        else row.push(Math.random() < 0.35 ? 2 : 0);
+        row.push((r === 0 || c === 0 || r === ROWS - 1 || c === COLS - 1 || (r % 2 === 0 && c % 2 === 0)) ? 1 : (Math.random() < 0.35 ? 2 : 0));
       }
       rooms.push(row);
     }
@@ -36,15 +51,8 @@ window.AfterimageWard = (function () {
     }
     rooms[1][1] = 0; rooms[1][2] = 0; rooms[1][3] = 0; rooms[2][1] = 0;
     px = 1.5 * TILE; py = 1.5 * TILE; facing = 1;
-
-    [[3, 1], [7, 3], [5, 7]].forEach(p => {
-      rooms[p[1]][p[0]] = 3;
-      stations.push({ x: (p[0] + 0.5) * TILE, y: (p[1] + 0.5) * TILE });
-    });
-    [[11, 1], [1, 7]].forEach(p => {
-      rooms[p[1]][p[0]] = 2;
-      items.push({ x: (p[0] + 0.5) * TILE, y: (p[1] + 0.5) * TILE, got: false });
-    });
+    [[3, 1], [7, 3], [5, 7]].forEach(p => { rooms[p[1]][p[0]] = 3; stations.push({ x: (p[0] + 0.5) * TILE, y: (p[1] + 0.5) * TILE }); });
+    [[11, 1], [1, 7]].forEach(p => { rooms[p[1]][p[0]] = 2; items.push({ x: (p[0] + 0.5) * TILE, y: (p[1] + 0.5) * TILE, got: false }); });
     rooms[ROWS - 2][COLS - 2] = 4;
     exitDoor = { x: (COLS - 1.5) * TILE, y: (ROWS - 1.5) * TILE };
   }
@@ -72,7 +80,7 @@ window.AfterimageWard = (function () {
   }
 
   function hurt(why) {
-    hp = Math.max(0, hp - 1); hudHp(); staticLvl = 0.2; halluActive = false; msg(why);
+    hp = Math.max(0, hp - 1); hudHp(); staticLvl = 0.2; halluActive = false; halluTimer = 0; msg(why);
     beep(110, 0.45, 'sawtooth', 0.15);
     if (hp <= 0) setTimeout(() => { msg('UH OH....'); setTimeout(() => { stop(); document.getElementById('menu').classList.add('open'); }, 1500); }, 400);
   }
@@ -83,16 +91,11 @@ window.AfterimageWard = (function () {
       if (Math.abs(vx) > 0.1) facing = vx > 0 ? 1 : -1;
       if (canWalk(px + vx, py)) px += vx;
       if (canWalk(px, py + vy)) py += vy;
-      walkBob += dt * 12;
-      stepCd -= dt;
+      walkBob += dt * 12; stepCd -= dt;
       if (stepCd <= 0) { beep(155 + Math.random() * 20, 0.06, 'sine', 0.04); stepCd = 0.38; }
-    } else {
-      walkBob = 0;
-    }
+    } else walkBob = 0;
 
-    const r = Math.floor(py / TILE), c = Math.floor(px / TILE);
-    const tile = rooms[r] ? rooms[r][c] : 0;
-
+    const r = Math.floor(py / TILE), c = Math.floor(px / TILE), tile = rooms[r] ? rooms[r][c] : 0;
     items.forEach(it => {
       if (!it.got && Math.hypot(px - it.x, py - it.y) < TILE * 0.65) {
         if (tile === 2 && !flash) msg('TOO DARK! TURN FLASHLIGHT ON');
@@ -108,8 +111,9 @@ window.AfterimageWard = (function () {
     const hb = document.getElementById('hide-btn');
     if (hb) hb.classList.toggle('visible', hiding || nearStation());
 
+    // Hallucination spawns every ~22 seconds instead of 10 seconds
     halluTimer += dt;
-    if (!halluActive && halluTimer > 10) { halluActive = true; halluTimer = 0; beep(95, 0.6, 'sawtooth', 0.08); msg('STATIC! LIGHT OFF & HIDE AT DESK!'); }
+    if (!halluActive && halluTimer > 22) { halluActive = true; halluTimer = 0; beep(95, 0.6, 'sawtooth', 0.08); msg('STATIC! LIGHT OFF & HIDE AT DESK!'); }
     const hs = document.getElementById('hallucination-sprite');
     if (halluActive) {
       if (hs) hs.classList.add('passing');
@@ -118,7 +122,7 @@ window.AfterimageWard = (function () {
         if (Math.random() < 0.06) beep(75, 0.12, 'sine', 0.06);
         if (halluTimer > 4.5) { halluActive = false; halluTimer = 0; staticLvl = 0; if (hs) hs.classList.remove('passing'); msg('HALLUCINATION FADED...'); }
       } else {
-        staticLvl += dt * (flash ? 0.38 : 0.24);
+        staticLvl += dt * (flash ? 0.34 : 0.22);
         if (staticLvl >= 1) { if (hs) hs.classList.remove('passing'); hurt(flash ? 'FLASHLIGHT DREW IT IN!' : 'CAUGHT!'); }
       }
     } else {
@@ -129,43 +133,28 @@ window.AfterimageWard = (function () {
 
   function drawCharacter(cx, cy) {
     const bob = Math.sin(walkBob) * 3;
-    ctx.save();
-    ctx.translate(cx, cy + bob);
-    ctx.scale(facing, 1);
-    // Soft shadow
-    ctx.fillStyle = 'rgba(126, 188, 242, 0.35)';
-    ctx.beginPath(); ctx.ellipse(0, 26, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
-    // Long baby-blue Tenshi hair back
+    ctx.save(); ctx.translate(cx, cy + bob); ctx.scale(facing, 1);
+    ctx.fillStyle = 'rgba(126, 188, 242, 0.35)'; ctx.beginPath(); ctx.ellipse(0, 26, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#cbe7ff'; ctx.strokeStyle = '#7ebcf2'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.roundRect(-18, -26, 36, 46, 16); ctx.fill(); ctx.stroke();
-    // Baby-blue gingham pants
     ctx.fillStyle = '#b8dfff';
     ctx.beginPath(); ctx.roundRect(-12, 8, 10, 16, 4); ctx.roundRect(2, 8, 10, 16, 4); ctx.fill(); ctx.stroke();
-    // Oversized white tee
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.roundRect(-15, -8, 30, 20, 8); ctx.fill(); ctx.stroke();
-    // Anime head & bangs
     ctx.fillStyle = '#fff9f6';
     ctx.beginPath(); ctx.arc(0, -18, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#d8eeff';
     ctx.beginPath(); ctx.arc(0, -21, 15.5, Math.PI, 0); ctx.fill(); ctx.stroke();
-    // Star pupil & blue eye + bandaid earring
-    ctx.fillStyle = '#7ebcf2';
-    ctx.beginPath(); ctx.arc(5, -17, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#7ebcf2'; ctx.beginPath(); ctx.arc(5, -17, 2.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.fillRect(-16, -15, 5, 8);
     ctx.restore();
   }
 
   function render() {
     const w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#e8f6ff'; ctx.fillRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#e8f6ff'; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.translate(w / 2 - px, h / 2 - py);
 
-    const camX = w / 2 - px, camY = h / 2 - py;
-    ctx.save();
-    ctx.translate(camX, camY);
-
-    // Draw crisp 2D Gingham Mental Ward tiles
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const x = c * TILE, y = r * TILE, t = rooms[r][c];
@@ -173,17 +162,13 @@ window.AfterimageWard = (function () {
           ctx.fillStyle = '#b8dfff'; ctx.fillRect(x, y, TILE, TILE);
           ctx.strokeStyle = '#8ecaff'; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, TILE - 3, TILE - 3);
         } else {
-          ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#f0f8ff';
-          ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#f0f8ff'; ctx.fillRect(x, y, TILE, TILE);
           ctx.strokeStyle = 'rgba(184, 223, 255, 0.45)'; ctx.lineWidth = 1; ctx.strokeRect(x, y, TILE, TILE);
-          if (t === 2) {
-            ctx.fillStyle = 'rgba(10, 18, 36, 0.82)'; ctx.fillRect(x, y, TILE, TILE);
-          }
+          if (t === 2) { ctx.fillStyle = 'rgba(10, 18, 36, 0.82)'; ctx.fillRect(x, y, TILE, TILE); }
         }
       }
     }
 
-    // Draw Nurse Hiding Desks
     stations.forEach(s => {
       ctx.fillStyle = '#cce7ff'; ctx.strokeStyle = '#7ebcf2'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(s.x - 28, s.y - 18, 56, 36, 12); ctx.fill(); ctx.stroke();
@@ -191,7 +176,6 @@ window.AfterimageWard = (function () {
       ctx.fillText('HIDE DESK', s.x, s.y + 4);
     });
 
-    // Draw Exit Door
     if (exitDoor) {
       ctx.fillStyle = '#fff3b8'; ctx.strokeStyle = '#9ecff9'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(exitDoor.x - 24, exitDoor.y - 28, 48, 56, 10); ctx.fill(); ctx.stroke();
@@ -199,7 +183,6 @@ window.AfterimageWard = (function () {
       ctx.fillText('EXIT', exitDoor.x, exitDoor.y + 4);
     }
 
-    // Draw Star Keys
     items.forEach(it => {
       if (it.got) return;
       ctx.fillStyle = '#ffe680'; ctx.strokeStyle = '#7ebcf2'; ctx.lineWidth = 2;
@@ -207,27 +190,23 @@ window.AfterimageWard = (function () {
       ctx.strokeText('★', it.x, it.y + 10); ctx.fillText('★', it.x, it.y + 10);
     });
 
-    // Draw Player Character
     drawCharacter(px, py);
-
-    // Draw your exact hallucination.png sprite when active!
-    if (halluActive && halluImg && halluImg.complete) {
-      const hx = px + facing * 135, hy = py - 10 + Math.sin(halluTimer * 4) * 14;
-      ctx.drawImage(halluImg, hx - 58, hy - 58, 116, 116);
-    }
-
     ctx.restore();
 
-    // Soft darkness & flashlight beam around player
+    // Darkness & flashlight cone
     const curTile = rooms[Math.floor(py / TILE)] ? rooms[Math.floor(py / TILE)][Math.floor(px / TILE)] : 0;
     const rad = flash ? (curTile === 2 ? 155 : 230) : (curTile === 2 ? 48 : 110);
     const grad = ctx.createRadialGradient(w / 2, h / 2, rad * 0.35, w / 2, h / 2, rad);
     grad.addColorStop(0, 'rgba(8, 14, 28, 0)');
     grad.addColorStop(1, curTile === 2 && !flash ? 'rgba(6, 10, 22, 0.96)' : 'rgba(8, 14, 28, 0.72)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
-    // Static overlay
+    // Draw transparent hallucination sprite clearly ABOVE the darkness layer so it is always visible!
+    if (halluActive && halluSprite) {
+      const hx = w / 2 + facing * 135, hy = h / 2 - 12 + Math.sin(halluTimer * 4) * 14;
+      ctx.drawImage(halluSprite, hx - 68, hy - 68, 136, 136);
+    }
+
     sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
     if (staticLvl > 0.02) {
       const img = sCtx.createImageData(sCanvas.width, sCanvas.height), d = img.data, a = Math.floor(staticLvl * 220);
@@ -256,11 +235,10 @@ window.AfterimageWard = (function () {
     canvas = document.getElementById('ward-canvas'); sCanvas = document.getElementById('ward-static');
     if (!canvas || !sCanvas) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.width = Math.floor(window.innerWidth * dpr); canvas.height = Math.floor(window.innerHeight * dpr);
     sCanvas.width = 240; sCanvas.height = 135;
     ctx = canvas.getContext('2d'); sCtx = sCanvas.getContext('2d');
-    halluImg = new Image(); halluImg.src = './hallucination.png';
+    makeTransparentSprite('./hallucination.png');
     hp = 3; keys = 0; flash = true; hiding = false; staticLvl = 0; halluTimer = 0; halluActive = false;
     hudHp(); buildWard(); bind();
     document.getElementById('second-person-view').classList.remove('active');
@@ -272,4 +250,5 @@ window.AfterimageWard = (function () {
   function stop() { active = false; if (animId) cancelAnimationFrame(animId); document.getElementById('ward-screen').classList.remove('active'); }
   return { start, stop };
 })();
+
 
