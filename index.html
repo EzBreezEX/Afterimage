@@ -1,52 +1,31 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Afterimage</title>
-  <style>
-    body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: sans-serif; }
-    img, #menu { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 2.5s ease; }
-    #img2, #img3, #menu { opacity: 0; pointer-events: none; }
-    #menu { background: #e8f6ff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; transition: opacity 0.5s; }
-    button { width: 220px; padding: 14px; border-radius: 99px; border: 3px solid #9ecff9; background: #fff; color: #7ebcf2; font-size: 18px; font-weight: bold; }
-  </style>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <img id="img1" src="./Untitled198_20261227160507.png">
-  <img id="img2" src="./preview-1023273-uNxI9xFWtu-high_0016.jpg">
-  <img id="img3" src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png">
-  <div id="menu">
-    <h1 style="color:#7ebcf2;">AFTERIMAGE</h1>
-    <button onclick="alert('Starting Sector 01!')">START</button>
-    <button onclick="alert('Game Saved!')">SAVE</button>
-    <button onclick="alert('Cosmetics: Tenshi Ward Equipped')">COSMETICS</button>
-    <button onclick="location.reload()">EXIT TO TITLE</button>
+  <div id="stage">
+    <img id="vhs1" src="./Untitled198_20261227160507.png" alt="" />
+    <img id="vhs2" src="./preview-1023273-uNxI9xFWtu-high_0016.jpg" alt="" />
+    <img id="clear" src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png" alt="Afterimage" />
+    <div id="hint">TAP FOR VHS SOUND</div>
   </div>
-  <script>
-    setTimeout(() => { document.getElementById('img2').style.opacity = 1; }, 1500);
-    setTimeout(() => {
-      const i3 = document.getElementById('img3');
-      i3.style.opacity = 1;
-      i3.style.pointerEvents = 'auto';
-      i3.onclick = () => {
-        const m = document.getElementById('menu');
-        m.style.opacity = 1;
-        m.style.pointerEvents = 'auto';
-      };
-    }, 4200);
-  </script>
-</body>
-</html>
- <div class="menu-card">
-        <h2 class="kawaii-heading">WARD SECTOR 01</h2>
-        <p class="menu-status">Ready for Milestone 2: 3D Procedural Ward &amp; Flashlight.</p>
-        <button id="btn-placeholder-back" class="kawaii-btn secondary" type="button">MENU</button>
-      </div>
-    </section>
 
-    <div class="crt-scanlines"></div>
+  <div id="menu">
+    <div class="gingham"></div>
+    <div class="card">
+      <h1>AFTERIMAGE</h1>
+      <button id="startBtn" type="button">START</button>
+      <button id="saveBtn" type="button">SAVE</button>
+      <button id="cosmeticsBtn" type="button">COSMETICS</button>
+      <button id="exitBtn" type="button">EXIT TO TITLE</button>
+      <p id="status"></p>
+    </div>
   </div>
+
   <script src="./js/main.js"></script>
 </body>
 </html>
-
