@@ -10,23 +10,49 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div id="stage">
-    <!-- Swapped order of the two VHS images -->
-    <img id="vhs1" src="./preview-1023273-uNxI9xFWtu-high_0016.jpg" alt="" />
-    <img id="vhs2" src="./Untitled198_20261227160507.png" alt="" />
-    <img id="clear" src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png" alt="Afterimage" />
-    <canvas id="snow"></canvas>
-    <div id="hint">TAP FOR VHS SOUND</div>
+  <!-- Full-Screen Clickable Title Card -->
+  <div id="title-screen" class="active">
+    <img id="title-art" src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png" alt="Afterimage" />
   </div>
 
+  <!-- Tenshi Kawaii Flannel Stitch Menu -->
   <div id="menu">
-    <div class="gingham"></div>
-    <div class="card">
-      <h1>AFTERIMAGE</h1>
-      <button id="startBtn" type="button">START</button>
-      <button id="saveBtn" type="button">SAVE</button>
-      <button id="cosmeticsBtn" type="button">COSMETICS</button>
-      <button id="exitBtn" type="button">EXIT TO TITLE</button>
+    <div class="flannel-bg"></div>
+    <div class="stitch-border"></div>
+
+    <div class="menu-wrap">
+      <h1 class="bubble-title">AFTERIMAGE</h1>
+
+      <div class="star-grid">
+        <button id="startBtn" class="star-btn" type="button">
+          <svg class="star-shape" viewBox="0 0 200 200" aria-hidden="true">
+            <path d="M100 10 C118 10, 124 62, 138 76 C152 90, 190 92, 190 108 C190 124, 152 128, 138 142 C124 156, 118 190, 100 190 C82 190, 76 156, 62 142 C48 128, 10 124, 10 108 C10 92, 48 90, 62 76 C76 62, 82 10, 100 10 Z" />
+          </svg>
+          <span>START</span>
+        </button>
+
+        <button id="saveBtn" class="star-btn" type="button">
+          <svg class="star-shape" viewBox="0 0 200 200" aria-hidden="true">
+            <path d="M100 10 C118 10, 124 62, 138 76 C152 90, 190 92, 190 108 C190 124, 152 128, 138 142 C124 156, 118 190, 100 190 C82 190, 76 156, 62 142 C48 128, 10 124, 10 108 C10 92, 48 90, 62 76 C76 62, 82 10, 100 10 Z" />
+          </svg>
+          <span>SAVE</span>
+        </button>
+
+        <button id="cosmeticsBtn" class="star-btn" type="button">
+          <svg class="star-shape" viewBox="0 0 200 200" aria-hidden="true">
+            <path d="M100 10 C118 10, 124 62, 138 76 C152 90, 190 92, 190 108 C190 124, 152 128, 138 142 C124 156, 118 190, 100 190 C82 190, 76 156, 62 142 C48 128, 10 124, 10 108 C10 92, 48 90, 62 76 C76 62, 82 10, 100 10 Z" />
+          </svg>
+          <span>COSMETICS</span>
+        </button>
+
+        <button id="exitBtn" class="star-btn" type="button">
+          <svg class="star-shape" viewBox="0 0 200 200" aria-hidden="true">
+            <path d="M100 10 C118 10, 124 62, 138 76 C152 90, 190 92, 190 108 C190 124, 152 128, 138 142 C124 156, 118 190, 100 190 C82 190, 76 156, 62 142 C48 128, 10 124, 10 108 C10 92, 48 90, 62 76 C76 62, 82 10, 100 10 Z" />
+          </svg>
+          <span>EXIT TO<br/>TITLE</span>
+        </button>
+      </div>
+
       <p id="status"></p>
     </div>
   </div>
