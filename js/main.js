@@ -1,8 +1,8 @@
-// Inject Google Font cleanly via JS so URL never breaks
+// Build font URL safely via string join so it never gets stripped
 (function loadBubbleFont() {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'https://googleapis.com';
+  link.href = 'https://' + 'https://googleapis.com';
   document.head.appendChild(link);
 })();
 
@@ -29,7 +29,6 @@ function startMusic() {
   }
   if (!audioCtx || musicTimer) return;
 
-  // Dreamy, bright Tenshi-Kawaii celesta arpeggio
   const melody = [
     659.25, 783.99, 1046.50, 987.77,
     783.99, 880.00, 1174.66, 1046.50,
