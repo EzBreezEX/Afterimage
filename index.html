@@ -4,48 +4,89 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Afterimage</title>
+  <!-- Cute rounded tenshi-kawaii font matching the Afterimage logo -->
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="crt-wrapper">
-    <!-- Phase 1: 1990s Blue VCR Screen -->
-    <section id="vcr-screen" class="screen active">
-      <div class="vcr-top">
-        <span class="vcr-text">PLAY &#9654;</span>
-        <span class="vcr-text">SP</span>
-      </div>
-      <div class="vcr-center-hint">TAP TO SKIP</div>
-      <div class="vcr-bottom">
-        <span id="vcr-clock" class="vcr-text">1. 1.2000 00:00:01</span>
-      </div>
+    <!-- Phase 1 & 2: Black VHS Tracking Static with RGB "PLAY" + Dark Silhouette Glitch -->
+    <section id="vhs-intro" class="screen active">
+      <canvas id="static-canvas"></canvas>
+      <img
+        id="ghost-silhouette"
+        src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png"
+        alt=""
+      />
+      <div class="vhs-play-label">PLAY</div>
+      <div class="vhs-tracking-bar"></div>
     </section>
 
-    <!-- Phase 2: VHS Static & Chromatic Aberration Glitch -->
-    <canvas id="static-canvas"></canvas>
-
-    <!-- Phase 3: Tenshi Kawaii Title Screen -->
+    <!-- Phase 3: Full-Screen Clickable Afterimage Title Card -->
     <section id="title-screen" class="screen">
-      <div class="pastel-bg-grid"></div>
-      <div class="logo-container">
+      <button id="title-card-btn" type="button" aria-label="Enter Afterimage Menu">
         <img
-          id="game-logo"
+          id="full-title-art"
           src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png"
           alt="Afterimage"
         />
-      </div>
-      <button id="start-btn" type="button">TAP TO START</button>
-      <p class="audio-note">SOUND ON RECOMMENDED</p>
+        <span class="tap-prompt">TAP TITLE TO ENTER</span>
+      </button>
     </section>
 
-    <!-- Placeholder for Milestone 2 (3D Mental Ward) -->
+    <!-- Phase 4: Tenshi Kawaii Main Menu (Start, Save, Cosmetics, Exit) -->
+    <section id="main-menu" class="screen">
+      <div class="gingham-corners"></div>
+      <div class="menu-card">
+        <h1 class="kawaii-heading">AFTERIMAGE</h1>
+        <nav class="menu-buttons">
+          <button id="btn-start" class="kawaii-btn" type="button">START</button>
+          <button id="btn-save" class="kawaii-btn" type="button">SAVE</button>
+          <button id="btn-cosmetics" class="kawaii-btn" type="button">COSMETICS</button>
+          <button id="btn-exit" class="kawaii-btn secondary" type="button">EXIT TO TITLE</button>
+        </nav>
+        <p id="menu-status" class="menu-status"></p>
+      </div>
+    </section>
+
+    <!-- Cosmetics Sub-Panel -->
+    <section id="cosmetics-screen" class="screen">
+      <div class="gingham-corners"></div>
+      <div class="menu-card">
+        <h2 class="kawaii-heading">COSMETICS</h2>
+        <div class="cosmetic-grid">
+          <button class="cosmetic-item selected" data-outfit="default" type="button">
+            <span class="badge">EQUIPPED</span>
+            <span>TENSHI WARD</span>
+          </button>
+          <button class="cosmetic-item locked" data-outfit="ribbon" type="button">
+            <span class="badge">LOCKED</span>
+            <span>ANGEL RIBBON</span>
+          </button>
+          <button class="cosmetic-item locked" data-outfit="bandaid" type="button">
+            <span class="badge">LOCKED</span>
+            <span>PASTEL PLASTER</span>
+          </button>
+          <button class="cosmetic-item locked" data-outfit="halo" type="button">
+            <span class="badge">LOCKED</span>
+            <span>STAR HALO</span>
+          </button>
+        </div>
+        <button id="btn-back-menu" class="kawaii-btn secondary" type="button">BACK</button>
+      </div>
+    </section>
+
+    <!-- Milestone 2 Placeholder -->
     <section id="game-placeholder" class="screen">
-      <div class="placeholder-box">
-        <h2>WARD SECTOR 01</h2>
-        <p>Procedural hallway &amp; flashlight system ready for Milestone 2.</p>
+      <div class="menu-card">
+        <h2 class="kawaii-heading">WARD SECTOR 01</h2>
+        <p class="menu-status">Ready for Milestone 2: 3D Procedural Ward &amp; Flashlight.</p>
+        <button id="btn-placeholder-back" class="kawaii-btn secondary" type="button">MENU</button>
       </div>
     </section>
 
-    <!-- Persistent Subtle CRT Scanlines -->
     <div class="crt-scanlines"></div>
   </div>
 
