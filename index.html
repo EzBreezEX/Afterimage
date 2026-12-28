@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Afterimage</title>
-  <link rel="stylesheet" href="./style.css?v=13" />
+  <link rel="stylesheet" href="./style.css?v=17" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #ffffff; font-family: 'Fredoka', cursive, sans-serif; }
-    #title-screen, #menu { position: fixed; inset: 0; width: 100%; height: 100%; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #fff; font-family: 'Fredoka', cursive, sans-serif; }
+    #title-screen, #menu, #ward-screen { position: fixed; inset: 0; width: 100%; height: 100%; }
     #title-art { width: 100%; height: 100%; object-fit: contain; display: block; }
   </style>
 </head>
@@ -20,68 +20,54 @@
   <div id="menu">
     <div class="flannel-bg"></div>
     <div class="stitch-border"></div>
-
-    <svg class="patchwork-decor" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g transform="translate(65, 55) rotate(-12)">
-        <path class="patch-fill" d="M40 6 L50 28 L74 31 L56 48 L60 72 L40 60 L20 72 L24 48 L6 31 L30 28 Z" />
-        <path class="patch-stitch" d="M40 12 L48 30 L68 33 L53 47 L56 66 L40 56 L24 66 L27 47 L12 33 L32 30 Z" />
-      </g>
-      <g transform="translate(660, 48) rotate(22)">
-        <rect class="patch-fill" x="0" y="0" width="84" height="32" rx="16" />
-        <rect class="patch-stitch" x="5" y="5" width="74" height="22" rx="11" />
-        <rect class="patch-center" x="28" y="6" width="28" height="20" rx="5" />
-      </g>
-      <g transform="translate(72, 330) rotate(10)">
-        <path class="patch-fill" d="M35 62 C35 62 5 42 5 22 C5 10 15 4 24 4 C30 4 35 9 35 14 C35 9 40 4 46 4 C55 4 65 10 65 22 C65 42 35 62 35 62 Z" />
-        <path class="patch-stitch" d="M35 55 C35 55 11 39 11 22 C11 14 18 10 24 10 C29 10 35 15 35 19 C35 15 41 10 46 10 C52 10 59 14 59 22 C59 39 35 55 35 55 Z" />
-      </g>
-      <g transform="translate(675, 325) rotate(15)">
-        <path class="patch-fill" d="M40 6 L50 28 L74 31 L56 48 L60 72 L40 60 L20 72 L24 48 L6 31 L30 28 Z" />
-        <path class="patch-stitch" d="M40 12 L48 30 L68 33 L53 47 L56 66 L40 56 L24 66 L27 47 L12 33 L32 30 Z" />
-      </g>
-      <text class="cross-stitch" x="180" y="95">+</text>
-      <text class="cross-stitch" x="605" y="135">+</text>
-      <text class="cross-stitch" x="165" y="295">+</text>
-      <text class="cross-stitch" x="615" y="310">+</text>
-    </svg>
-
     <div class="menu-wrap">
       <h1 class="bubble-title">AFTERIMAGE</h1>
-
       <div class="star-row">
         <button id="startBtn" class="star-btn" type="button">
-          <svg class="star-shape" viewBox="0 0 200 200" aria-hidden="true">
-            <path d="M100 18 L125 68 L180 76 L140 115 L149 170 L100 144 L51 170 L60 115 L20 76 L75 68 Z" />
-          </svg>
+          <svg class="star-shape" viewBox="0 0 200 200"><path d="M100 18 L125 68 L180 76 L140 115 L149 170 L100 144 L51 170 L60 115 L20 76 L75 68 Z" /></svg>
           <span>START</span>
         </button>
-
         <button id="saveBtn" class="star-btn" type="button">
-          <svg class="star-shape" viewBox="0 0 200 200" aria-hidden="true">
-            <path d="M100 18 L125 68 L180 76 L140 115 L149 170 L100 144 L51 170 L60 115 L20 76 L75 68 Z" />
-          </svg>
+          <svg class="star-shape" viewBox="0 0 200 200"><path d="M100 18 L125 68 L180 76 L140 115 L149 170 L100 144 L51 170 L60 115 L20 76 L75 68 Z" /></svg>
           <span>SAVE</span>
         </button>
-
         <button id="cosmeticsBtn" class="star-btn" type="button">
-          <svg class="star-shape" viewBox="0 0 200 200" aria-hidden="true">
-            <path d="M100 18 L125 68 L180 76 L140 115 L149 170 L100 144 L51 170 L60 115 L20 76 L75 68 Z" />
-          </svg>
+          <svg class="star-shape" viewBox="0 0 200 200"><path d="M100 18 L125 68 L180 76 L140 115 L149 170 L100 144 L51 170 L60 115 L20 76 L75 68 Z" /></svg>
           <span>COSMETICS</span>
         </button>
-
         <button id="exitBtn" class="star-btn" type="button">
-          <svg class="star-shape" viewBox="0 0 200 200" aria-hidden="true">
-            <path d="M100 18 L125 68 L180 76 L140 115 L149 170 L100 144 L51 170 L60 115 L20 76 L75 68 Z" />
-          </svg>
+          <svg class="star-shape" viewBox="0 0 200 200"><path d="M100 18 L125 68 L180 76 L140 115 L149 170 L100 144 L51 170 L60 115 L20 76 L75 68 Z" /></svg>
           <span>EXIT TO<br/>TITLE</span>
         </button>
       </div>
-
       <p id="status"></p>
     </div>
   </div>
 
-  <script src="./js/main.js?v=13"></script>
+  <div id="ward-screen">
+    <canvas id="ward-canvas"></canvas>
+    <div id="second-person-view">
+      <img id="hallucination-sprite" src="./hallucination.png" alt="" />
+      <div class="nurse-desk-barrier"></div>
+      <div class="crouching-character">
+        <div class="char-hair"></div>
+        <div class="char-head"><div class="char-hands">COVERING EYES...</div></div>
+        <div class="char-shirt"></div>
+      </div>
+    </div>
+    <canvas id="ward-static"></canvas>
+    <img id="hp-hud" src="./3hp.png" alt="Health" />
+    <div id="ward-msg"></div>
+    <button id="ward-quit-btn" type="button">MENU</button>
+    <div id="joy-zone"><div class="joy-ring">MOVE</div></div>
+    <div id="look-zone"></div>
+    <div class="ward-actions">
+      <button id="hide-btn" class="hud-pill" type="button">HIDE</button>
+      <button id="flash-btn" class="hud-pill" type="button">LIGHT: ON</button>
+    </div>
+  </div>
+
+  <script src="./js/ward.js?v=17"></script>
+  <script src="./js/main.js?v=17"></script>
 </body>
 </html>
