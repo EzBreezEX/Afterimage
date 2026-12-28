@@ -9,72 +9,42 @@
 html, body {
   width: 100%;
   height: 100%;
-  background: #07080a;
   overflow: hidden;
+  background: #ffffff;
   font-family: 'Fredoka', sans-serif;
 }
 
-#stage, #menu {
+/* --- Full-Screen Title Card --- */
+#title-screen {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
+  background: #ffffff;
+  cursor: pointer;
+  z-index: 5;
+  transition: opacity 0.45s ease;
 }
 
-#stage img {
-  position: absolute;
-  inset: 0;
+#title-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#title-art {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition: opacity 2.5s ease-in-out;
+  display: block;
 }
 
-#vhs1, #vhs2 {
-  animation: vhsShake 0.16s infinite steps(2);
-}
-
-#vhs2, #clear {
-  opacity: 0;
-}
-
-#snow {
-  position: absolute;
+/* --- Flannel Stitch Menu --- */
+#menu {
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.42;
-  mix-blend-mode: screen;
-  pointer-events: none;
-  transition: opacity 2.2s ease;
-  z-index: 3;
-}
-
-#snow.faded {
-  opacity: 0;
-}
-
-#hint {
-  position: absolute;
-  bottom: 26px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.92);
-  color: #7ebcf2;
-  border: 3px solid #b5dcff;
-  padding: 8px 22px;
-  border-radius: 99px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  white-space: nowrap;
-  z-index: 5;
-}
-
-#menu {
-  background: linear-gradient(180deg, #f5fbff 0%, #dff1ff 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -90,74 +60,136 @@ html, body {
   pointer-events: auto;
 }
 
-.gingham {
+/* Baby-blue & white woven flannel plaid + dashed stitch threads */
+.flannel-bg {
   position: absolute;
   inset: 0;
+  background-color: #f4faff;
   background-image:
-    linear-gradient(90deg, rgba(182, 222, 255, 0.35) 50%, transparent 50%),
-    linear-gradient(rgba(182, 222, 255, 0.35) 50%, transparent 50%);
-  background-size: 34px 34px;
+    repeating-linear-gradient(
+      0deg,
+      rgba(168, 216, 255, 0.34) 0px,
+      rgba(168, 216, 255, 0.34) 26px,
+      transparent 26px,
+      transparent 52px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(168, 216, 255, 0.34) 0px,
+      rgba(168, 216, 255, 0.34) 26px,
+      transparent 26px,
+      transparent 52px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 24px,
+      rgba(255, 255, 255, 0.9) 24px,
+      rgba(255, 255, 255, 0.9) 27px,
+      transparent 27px,
+      transparent 52px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 24px,
+      rgba(255, 255, 255, 0.9) 24px,
+      rgba(255, 255, 255, 0.9) 27px,
+      transparent 27px,
+      transparent 52px
+    );
   pointer-events: none;
 }
 
-.card {
+/* Stitched fabric frame around screen */
+.stitch-border {
+  position: absolute;
+  inset: 14px;
+  border: 3px dashed #9ecff9;
+  border-radius: 28px;
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+}
+
+.menu-wrap {
   position: relative;
   z-index: 2;
-  width: min(90vw, 380px);
-  background: rgba(255, 255, 255, 0.95);
-  border: 4px solid #b8dfff;
-  border-radius: 28px;
-  padding: 28px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  box-shadow: 0 10px 28px rgba(155, 208, 255, 0.45);
+  gap: 14px;
+  width: min(94vw, 400px);
 }
 
-h1 {
+.bubble-title {
   font-family: 'Fredoka', sans-serif;
-  font-size: 42px;
+  font-size: clamp(2.2rem, 8vw, 3rem);
   font-weight: 700;
   color: #ffffff;
-  -webkit-text-stroke: 3.5px #9ecff9;
+  -webkit-text-stroke: 4px #9ecff9;
   paint-order: stroke fill;
   letter-spacing: 2px;
-  margin-bottom: 6px;
+  filter: drop-shadow(0 5px 10px rgba(158, 207, 249, 0.5));
 }
 
-button {
+/* 2x2 Grid of Rounded Star Buttons */
+.star-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
   width: 100%;
-  padding: 13px;
-  border-radius: 99px;
-  border: 3.5px solid #9ecff9;
-  background: #ffffff;
-  color: #7ebcf2;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  box-shadow: 0 5px 0 #cce7ff;
-  cursor: pointer;
+  justify-items: center;
 }
 
-button:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 #cce7ff;
-  background: #eef8ff;
+.star-btn {
+  position: relative;
+  width: clamp(142px, 41vw, 174px);
+  height: clamp(142px, 41vw, 174px);
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.star-btn:active {
+  transform: scale(0.92);
+}
+
+.star-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #ffffff;
+  stroke: #9ecff9;
+  stroke-width: 7;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 6px 0 #cce7ff);
+}
+
+.star-btn span {
+  position: relative;
+  z-index: 2;
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #7ebcf2;
+  letter-spacing: 1px;
+  text-align: center;
 }
 
 #status {
+  min-height: 22px;
+  padding: 4px 14px;
+  border-radius: 99px;
   font-family: 'Fredoka', sans-serif;
-  color: #7ebcf2;
   font-size: 14px;
-  font-weight: 600;
-  min-height: 20px;
-  margin-top: 4px;
-}
-
-@keyframes vhsShake {
-  0% { transform: translate(0px, 0px) scale(1.02); }
-  50% { transform: translate(-2px, 1px) scale(1.02); }
-  100% { transform: translate(2px, -1px) scale(1.02); }
+  font-weight: 700;
+  color: #7ebcf2;
+  letter-spacing: 1px;
+  text-align: center;
 }
