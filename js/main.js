@@ -12,7 +12,11 @@ const status = document.getElementById('status');
 let audioCtx = null;
 let musicTimer = null;
 
-function requestLandscape() {
+function forceLandscapeFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen && !document.fullscreenElement) {
+    el.requestFullscreen().catch(() => {});
+  }
   if (screen.orientation && screen.orientation.lock) {
     screen.orientation.lock('landscape').catch(() => {});
   }
@@ -81,7 +85,7 @@ function stopMusic() {
 }
 
 titleScreen.onclick = () => {
-  requestLandscape();
+  forceLandscapeFullscreen();
   startMusic();
   titleScreen.classList.add('hidden');
   status.textContent = '';
@@ -89,8 +93,12 @@ titleScreen.onclick = () => {
 };
 
 document.getElementById('startBtn').onclick = () => {
+  forceLandscapeFullscreen();
   stopMusic();
-  status.textContent = 'WARD SECTOR 01 READY FOR MILESTONE 2!';
+  menu.classList.remove('open');
+  if (window.AfterimageWard) {
+    window.AfterimageWard.start();
+  }
 };
 
 document.getElementById('saveBtn').onclick = () => {
@@ -108,5 +116,3 @@ document.getElementById('exitBtn').onclick = () => {
   menu.classList.remove('open');
   titleScreen.classList.remove('hidden');
 };
-
-requestLandscape();
