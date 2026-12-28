@@ -98,11 +98,17 @@ document.getElementById('startBtn').onclick = () => {
   menu.classList.remove('open');
   if (window.AfterimageWard) {
     window.AfterimageWard.start();
+  } else {
+    status.textContent = 'WARD SCRIPT MISSING';
+    menu.classList.add('open');
   }
 };
 
 document.getElementById('saveBtn').onclick = () => {
-  const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const t = h + ':' + m;
   localStorage.setItem('afterimage_save', t);
   status.textContent = 'SAVED AT ' + t + ' ♪';
 };
