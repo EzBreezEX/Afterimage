@@ -205,3 +205,242 @@
   letter-spacing: 1px;
   text-align: center;
 }
+/* --- Milestone 2: 3D Mental Ward & Second-Person Hiding --- */
+#ward-screen {
+  background: #070a12;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  z-index: 20;
+}
+
+#ward-screen.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#ward-canvas, #ward-static {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#ward-static {
+  pointer-events: none;
+  z-index: 6;
+}
+
+#hp-hud {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  width: clamp(120px, 22vw, 175px);
+  height: auto;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.7));
+  z-index: 8;
+  pointer-events: none;
+}
+
+#ward-msg {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2.5px solid #9ecff9;
+  color: #7ebcf2;
+  font-size: clamp(0.7rem, 1.8vw, 0.9rem);
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  z-index: 8;
+  pointer-events: none;
+}
+
+#ward-quit-btn {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 2.5px solid #9ecff9;
+  background: rgba(255, 255, 255, 0.92);
+  color: #7ebcf2;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  z-index: 9;
+}
+
+#joy-zone {
+  position: absolute;
+  bottom: 16px;
+  left: 18px;
+  width: 110px;
+  height: 110px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.joy-ring {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 3px dashed #9ecff9;
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#look-zone {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  width: 55%;
+  height: calc(100% - 110px);
+  z-index: 7;
+}
+
+.ward-actions {
+  position: absolute;
+  bottom: 20px;
+  right: 18px;
+  display: flex;
+  gap: 10px;
+  z-index: 9;
+}
+
+.hud-pill {
+  padding: 12px 18px;
+  border-radius: 99px;
+  border: 3px solid #9ecff9;
+  background: #ffffff;
+  color: #7ebcf2;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #cce7ff;
+}
+
+.hud-pill.off {
+  background: #1a2436;
+  color: #9ecff9;
+}
+
+#hide-btn {
+  display: none;
+  background: #dff1ff;
+}
+
+#hide-btn.visible {
+  display: inline-block;
+}
+
+/* --- Second-Person Front Camera View --- */
+#second-person-view {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #10192b 0%, #1d2d4a 100%);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 5;
+  overflow: hidden;
+}
+
+#second-person-view.active {
+  display: flex;
+}
+
+#hallucination-sprite {
+  position: absolute;
+  top: 14%;
+  left: -35%;
+  width: clamp(160px, 30vw, 250px);
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 0 18px rgba(255, 60, 100, 0.7));
+  opacity: 0;
+  transition: left 4.2s linear, opacity 0.4s ease;
+}
+
+#hallucination-sprite.passing {
+  opacity: 0.92;
+  left: 110%;
+}
+
+.nurse-desk-barrier {
+  position: absolute;
+  bottom: 0;
+  width: 78%;
+  height: 44%;
+  background: #cce7ff;
+  border-top: 6px solid #9ecff9;
+  border-radius: 20px 20px 0 0;
+  z-index: 2;
+}
+
+.crouching-character {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 10px;
+  animation: trembleCrouch 0.22s infinite alternate;
+}
+
+.char-hair {
+  width: 116px;
+  height: 110px;
+  background: #d8eeff;
+  border: 3px solid #9ecff9;
+  border-radius: 58px 58px 24px 24px;
+}
+
+.char-head {
+  position: relative;
+  margin-top: -78px;
+  width: 82px;
+  height: 72px;
+  background: #fff8f5;
+  border: 3px solid #9ecff9;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.char-hands {
+  background: #ffffff;
+  border: 2.5px solid #9ecff9;
+  border-radius: 12px;
+  padding: 4px 6px;
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: #7ebcf2;
+}
+
+.char-shirt {
+  margin-top: -6px;
+  width: 110px;
+  height: 54px;
+  background: #ffffff;
+  border: 3px solid #9ecff9;
+  border-radius: 26px 26px 0 0;
+}
+
+@keyframes trembleCrouch {
+  0% { transform: translate(-2px, 0px); }
+  100% { transform: translate(2px, 2px); }
+}
