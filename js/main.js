@@ -1,14 +1,20 @@
+const vhs1 = document.getElementById('vhs1');
 const vhs2 = document.getElementById('vhs2');
 const clear = document.getElementById('clear');
 const stage = document.getElementById('stage');
 const menu = document.getElementById('menu');
 const hint = document.getElementById('hint');
 const status = document.getElementById('status');
-const snow = document.getElementById('snow');
-const sCtx = snow.getContext('2d');
 
-snow.width = 160;
-snow.height = 120;
+// Swap the two VHS images directly in JS so you don't even have to edit index.html
+if (vhs1) vhs1.src = './preview-1023273-uNxI9xFWtu-high_0016.jpg';
+if (vhs2) vhs2.src = './Untitled198_20261227160507.png';
+
+// Load rounded Fredoka bubble font safely via JS
+const fontLink = document.createElement('link');
+fontLink.rel = 'stylesheet';
+fontLink.href = 'https://googleapis.com';
+document.head.appendChild(fontLink);
 
 let audioCtx = null;
 let staticSrc = null;
@@ -16,24 +22,7 @@ let musicTimer = null;
 let audioOn = false;
 let ready = false;
 let timers = [];
-let snowAnim = null;
-
-function renderSnow() {
-  if (ready) return;
-  const w = snow.width;
-  const h = snow.height;
-  const img = sCtx.createImageData(w, h);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const v = Math.random() > 0.68 ? Math.floor(Math.random() * 220) : 0;
-    d[i] = v;
-    d[i + 1] = v;
-    d[i + 2] = v;
-    d[i + 3] = 255;
-  }
-  sCtx.putImageData(img, 0, 0);
-  snowAnim = requestAnimationFrame(renderSnow);
-}
+let flickerTimer = null;
 
 function initAudio() {
   if (!audioCtx) {
@@ -103,75 +92,91 @@ function stopMusic() {
   }
 }
 
+function startStaticFlicker() {
+  stopStaticFlicker();
+  flickerTimer = setInterval(() => {
+    if (ready) return;
+    const dx = (Math.random() - 0.5) * 6;
+    const dy = (Math.random() - 0.5) * 4;
+    if (vhs1) vhs1.style.transform = `translate(${dx}px, ${dy}px) scale(1.03)`;
+    if (vhs2) vhs2.style.transform = `translate(${-dx}px, ${-dy}px) scale(1.03)`;
+  }, 75);
+}
+
+function stopStaticFlicker() {
+  if (flickerTimer) {
+    clearInterval(flickerTimer);
+    flickerTimer = null;
+  }
+  if (vhs1) vhs1.style.transform = 'none';
+  if (vhs2) vhs2.style.transform = 'none';
+}
+
 function startIntro() {
   timers.forEach((id) => clearTimeout(id));
   timers = [];
-  if (snowAnim) cancelAnimationFrame(snowAnim);
   stopStatic();
   stopMusic();
 
   ready = false;
-  vhs2.style.opacity = 0;
-  clear.style.opacity = 0;
-  snow.classList.remove('faded');
-  menu.classList.remove('open');
-  status.textContent = '';
-  hint.textContent = audioOn ? 'TUNING SIGNAL...' : 'TAP FOR VHS SOUND';
+  if (vhs2) vhs2.style.opacity = 0;
+  if (clear) clear.style.opacity = 0;
+  if (menu) menu.classList.remove('open');
+  if (status) status.textContent = '';
+  if (hint) hint.textContent = audioOn ? 'TUNING SIGNAL...' : 'TAP FOR VHS SOUND';
 
-  renderSnow();
+  startStaticFlicker();
   if (audioOn) playStatic();
 
   timers.push(setTimeout(() => {
-    vhs2.style.opacity = 1;
+    if (vhs2) vhs2.style.opacity = 1;
   }, 1400));
 
   timers.push(setTimeout(() => {
-    clear.style.opacity = 1;
-    snow.classList.add('faded');
+    if (clear) clear.style.opacity = 1;
   }, 3900));
 
   timers.push(setTimeout(() => {
     ready = true;
-    if (snowAnim) cancelAnimationFrame(snowAnim);
-    hint.textContent = 'TAP TITLE TO ENTER';
+    stopStaticFlicker();
+    if (hint) hint.textContent = 'TAP TITLE TO ENTER';
     if (audioOn) startMusic();
   }, 6400));
 }
 
-stage.onclick = () => {
-  if (!audioOn) {
-    audioOn = true;
-    initAudio();
-    if (!ready) {
-      playStatic();
-      hint.textContent = 'TUNING SIGNAL...';
-      return;
+if (stage) {
+  stage.onclick = () => {
+    if (!audioOn) {
+      audioOn = true;
+      initAudio();
+      if (!ready) {
+        playStatic();
+        if (hint) hint.textContent = 'TUNING SIGNAL...';
+        return;
+      }
     }
-  }
-  if (ready) {
-    stopStatic();
-    startMusic();
-    menu.classList.add('open');
-  }
-};
+    if (ready) {
+      stopStatic();
+      startMusic();
+      if (menu) menu.classList.add('open');
+    }
+  };
+}
 
-document.getElementById('startBtn').onclick = () => {
-  stopMusic();
-  status.textContent = 'WARD SECTOR 01 READY FOR MILESTONE 2!';
-};
+const startBtn = document.getElementById('startBtn');
+if (startBtn) startBtn.onclick = () => { stopMusic(); if (status) status.textContent = 'WARD SECTOR 01 READY FOR MILESTONE 2!'; };
 
-document.getElementById('saveBtn').onclick = () => {
+const saveBtn = document.getElementById('saveBtn');
+if (saveBtn) saveBtn.onclick = () => {
   const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   localStorage.setItem('afterimage_save', t);
-  status.textContent = 'SAVED AT ' + t + ' ♪';
+  if (status) status.textContent = 'SAVED AT ' + t + ' ♪';
 };
 
-document.getElementById('cosmeticsBtn').onclick = () => {
-  status.textContent = 'EQUIPPED: TENSHI WARD (DEFAULT)';
-};
+const cosmeticsBtn = document.getElementById('cosmeticsBtn');
+if (cosmeticsBtn) cosmeticsBtn.onclick = () => { if (status) status.textContent = 'EQUIPPED: TENSHI WARD (DEFAULT)'; };
 
-document.getElementById('exitBtn').onclick = () => {
-  startIntro();
-};
+const exitBtn = document.getElementById('exitBtn');
+if (exitBtn) exitBtn.onclick = () => { startIntro(); };
 
 startIntro();
