@@ -4,40 +4,334 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Afterimage</title>
-  <!-- Cute rounded tenshi-kawaii font matching the Afterimage logo -->
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #07080a;
+      font-family: "Fredoka", system-ui, sans-serif;
+    }
+
+    #crt-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* --- Continuous VHS Tuning Stage (Frames 1 -> 2 -> 3) --- */
+    #intro-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: #07080a;
+      transition: opacity 0.45s ease;
+    }
+
+    #intro-stage.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .layer-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+    }
+
+    /* Layer 1: Pure VHS Static (Untitled198) */
+    #layer-static {
+      z-index: 1;
+      opacity: 1;
+      animation: tapeRoll 0.18s infinite steps(2);
+    }
+
+    /* Layer 2: Dark Ghost Silhouette bleeding through static */
+    #layer-ghost {
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 1.1s ease-in-out, filter 1.1s ease;
+      filter: brightness(1.1) contrast(1.15);
+    }
+
+    #layer-ghost.emerging {
+      opacity: 1;
+      animation: ghostFlicker 0.14s infinite steps(2);
+    }
+
+    #layer-ghost.clearing {
+      opacity: 0;
+      transition: opacity 0.9s ease-out;
+    }
+
+    /* Layer 3: Full Clear Pastel Title Card */
+    #layer-clear {
+      z-index: 3;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), transform 1.25s ease-out;
+    }
+
+    #layer-clear.revealed {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Bright white/RGB signal lock flash during tuning */
+    #signal-flare {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(185, 230, 255, 0.85) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    #signal-flare.flash {
+      opacity: 0.75;
+    }
+
+    /* Clickable overlay once title clears */
+    #title-hit-area {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: clamp(20px, 4.5vh, 38px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    #title-hit-area.ready {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tap-prompt {
+      padding: 9px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid #b5dcff;
+      color: #8cc4f7;
+      font-family: "Fredoka", sans-serif;
+      font-size: clamp(0.95rem, 3.2vw, 1.2rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      box-shadow: 0 4px 16px rgba(150, 205, 255, 0.5);
+      animation: pulsePrompt 1.8s ease-in-out infinite;
+    }
+
+    /* --- Tenshi Kawaii Menu Screens --- */
+    .menu-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #f5fbff 0%, #e1f2ff 100%);
+      padding: 20px;
+      z-index: 4;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .menu-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gingham-corners {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(90deg, rgba(182, 222, 255, 0.35) 50%, transparent 50%),
+        linear-gradient(rgba(182, 222, 255, 0.35) 50%, transparent 50%);
+      background-size: 34px 34px;
+      pointer-events: none;
+    }
+
+    .menu-card {
+      position: relative;
+      z-index: 2;
+      width: min(92vw, 420px);
+      background: rgba(255, 255, 255, 0.95);
+      border: 4px solid #b8dfff;
+      border-radius: 28px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 10px 30px rgba(155, 208, 255, 0.45);
+    }
+
+    .kawaii-heading {
+      font-family: "Fredoka", sans-serif;
+      font-size: clamp(2rem, 7vw, 2.7rem);
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 2px;
+      -webkit-text-stroke: 3px #9ecff9;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 12px rgba(158, 207, 249, 0.55);
+    }
+
+    .menu-buttons {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kawaii-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: 3.5px solid #9ecff9;
+      background: #ffffff;
+      color: #7ebcf2;
+      font-family: "Fredoka", sans-serif;
+      font-size: clamp(1.1rem, 4vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      box-shadow: 0 5px 0 #cce7ff;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+
+    .kawaii-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #cce7ff;
+      background: #eef8ff;
+    }
+
+    .kawaii-btn.secondary {
+      border-color: #c7e3fc;
+      color: #96c5ee;
+      font-size: clamp(0.95rem, 3.4vw, 1.1rem);
+    }
+
+    .menu-status {
+      min-height: 20px;
+      color: #7ebcf2;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .cosmetic-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cosmetic-item {
+      padding: 14px 10px;
+      border-radius: 18px;
+      border: 3px solid #b8dfff;
+      background: #f7fcff;
+      color: #7ebcf2;
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .cosmetic-item.selected {
+      background: #dff1ff;
+      border-color: #7ebcf2;
+    }
+
+    .cosmetic-item.locked {
+      opacity: 0.6;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #b8dfff;
+    }
+
+    .crt-scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.13) 3px,
+        rgba(0, 0, 0, 0.13) 4px
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @keyframes tapeRoll {
+      0% { transform: translateY(0px) scale(1.02); }
+      50% { transform: translateY(-2px) scale(1.02); }
+      100% { transform: translateY(2px) scale(1.02); }
+    }
+
+    @keyframes ghostFlicker {
+      0% { transform: translate(-2px, 1px) scale(1.02); filter: brightness(1.05) contrast(1.2); }
+      50% { transform: translate(2px, -1px) scale(1.02); filter: brightness(1.3) contrast(1.3); }
+      100% { transform: translate(0px, 2px) scale(1.02); filter: brightness(1.1) contrast(1.15); }
+    }
+
+    @keyframes pulsePrompt {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.04); opacity: 0.75; }
+    }
+  </style>
 </head>
 <body>
   <div id="crt-wrapper">
-    <!-- Phase 1 & 2: Black VHS Tracking Static with RGB "PLAY" + Dark Silhouette Glitch -->
-    <section id="vhs-intro" class="screen active">
-      <canvas id="static-canvas"></canvas>
-      <img
-        id="ghost-silhouette"
-        src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png"
-        alt=""
-      />
-      <div class="vhs-play-label">PLAY</div>
-      <div class="vhs-tracking-bar"></div>
-    </section>
-
-    <!-- Phase 3: Full-Screen Clickable Afterimage Title Card -->
-    <section id="title-screen" class="screen">
-      <button id="title-card-btn" type="button" aria-label="Enter Afterimage Menu">
-        <img
-          id="full-title-art"
-          src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png"
-          alt="Afterimage"
-        />
+    <!-- Continuous VHS Tuning Intro (Static -> Ghost Title -> Clear Pastel Title) -->
+    <section id="intro-stage">
+      <img id="layer-static" class="layer-img" src="./Untitled198_20261227160507.png" alt="" />
+      <img id="layer-ghost" class="layer-img" src="./preview-1023273-uNxI9xFWtu-high_0016.jpg" alt="" />
+      <img id="layer-clear" class="layer-img" src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png" alt="Afterimage" />
+      <div id="signal-flare"></div>
+      <button id="title-hit-area" type="button" aria-label="Enter Afterimage Menu">
         <span class="tap-prompt">TAP TITLE TO ENTER</span>
       </button>
     </section>
 
-    <!-- Phase 4: Tenshi Kawaii Main Menu (Start, Save, Cosmetics, Exit) -->
-    <section id="main-menu" class="screen">
+    <!-- Main Menu -->
+    <section id="main-menu" class="menu-screen">
       <div class="gingham-corners"></div>
       <div class="menu-card">
         <h1 class="kawaii-heading">AFTERIMAGE</h1>
@@ -51,8 +345,8 @@
       </div>
     </section>
 
-    <!-- Cosmetics Sub-Panel -->
-    <section id="cosmetics-screen" class="screen">
+    <!-- Cosmetics Sub-Screen -->
+    <section id="cosmetics-screen" class="menu-screen">
       <div class="gingham-corners"></div>
       <div class="menu-card">
         <h2 class="kawaii-heading">COSMETICS</h2>
@@ -65,31 +359,3 @@
             <span class="badge">LOCKED</span>
             <span>ANGEL RIBBON</span>
           </button>
-          <button class="cosmetic-item locked" data-outfit="bandaid" type="button">
-            <span class="badge">LOCKED</span>
-            <span>PASTEL PLASTER</span>
-          </button>
-          <button class="cosmetic-item locked" data-outfit="halo" type="button">
-            <span class="badge">LOCKED</span>
-            <span>STAR HALO</span>
-          </button>
-        </div>
-        <button id="btn-back-menu" class="kawaii-btn secondary" type="button">BACK</button>
-      </div>
-    </section>
-
-    <!-- Milestone 2 Placeholder -->
-    <section id="game-placeholder" class="screen">
-      <div class="menu-card">
-        <h2 class="kawaii-heading">WARD SECTOR 01</h2>
-        <p class="menu-status">Ready for Milestone 2: 3D Procedural Ward &amp; Flashlight.</p>
-        <button id="btn-placeholder-back" class="kawaii-btn secondary" type="button">MENU</button>
-      </div>
-    </section>
-
-    <div class="crt-scanlines"></div>
-  </div>
-
-  <script type="module" src="./js/main.js"></script>
-</body>
-</html>
