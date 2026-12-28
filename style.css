@@ -1,3 +1,5 @@
+@import url('https://googleapis.com');
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -9,154 +11,67 @@
 html, body {
   width: 100%;
   height: 100%;
+  background: #07080a;
   overflow: hidden;
-  background-color: #08090c;
-  font-family: "Fredoka", "Rounded Mplus 1c", system-ui, sans-serif;
+  font-family: 'Fredoka', sans-serif;
 }
 
-#crt-wrapper {
-  position: relative;
+#stage, #menu {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
-  overflow: hidden;
 }
 
-.screen {
+#stage img {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: opacity 2.5s ease-in-out;
+}
+
+#vhs2, #clear {
+  opacity: 0;
+}
+
+#hint {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.92);
+  color: #7ebcf2;
+  border: 3px solid #b5dcff;
+  padding: 8px 22px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+#menu {
+  background: linear-gradient(180deg, #f5fbff 0%, #dff1ff 100%);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 20px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.45s ease;
+  z-index: 10;
 }
 
-.screen.active {
+#menu.open {
   opacity: 1;
   pointer-events: auto;
 }
 
-/* --- Phase 1 & 2: Black VHS Tracking Static + Dark Silhouette --- */
-#vhs-intro {
-  background: #07080a;
-  z-index: 6;
-}
-
-#static-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.9;
-}
-
-#ghost-silhouette {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Turns the pastel card into the dark ghostly VHS silhouette from Frame 2 */
-  filter: invert(1) contrast(2.4) brightness(0.32) hue-rotate(175deg);
-  mix-blend-mode: screen;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-}
-
-#ghost-silhouette.visible {
-  opacity: 0.88;
-  animation: vhsJitter 0.14s infinite steps(2);
-}
-
-.vhs-play-label {
-  position: absolute;
-  top: clamp(20px, 5vh, 44px);
-  left: clamp(22px, 6vw, 56px);
-  font-family: "Courier New", Courier, monospace;
-  font-size: clamp(1.5rem, 5vw, 2.6rem);
-  font-weight: 900;
-  letter-spacing: 4px;
-  color: #e8f7ff;
-  text-shadow:
-    -3px 0 0 rgba(255, 30, 86, 0.9),
-    3px 0 0 rgba(0, 240, 255, 0.9),
-    0 0 8px rgba(255, 255, 255, 0.6);
-  z-index: 3;
-}
-
-.vhs-tracking-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 52%;
-  height: 6px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.85) 25%,
-    rgba(140, 230, 255, 0.95) 50%,
-    rgba(255, 255, 255, 0.85) 75%,
-    transparent 100%
-  );
-  box-shadow: 0 -3px 8px rgba(255, 40, 90, 0.7), 0 3px 8px rgba(0, 230, 255, 0.7);
-  animation: trackingRoll 1.8s linear infinite;
-  z-index: 3;
-}
-
-/* --- Phase 3: Full-Screen Clickable Title Card --- */
-#title-screen {
-  background: #ffffff;
-  z-index: 5;
-}
-
-#title-card-btn {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border: none;
-  background: #ffffff;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#full-title-art {
-  width: 100%;
-  height: 100%;
-  /* Fills the entire screen cleanly across portrait & landscape */
-  object-fit: cover;
-  object-position: center;
-}
-
-.tap-prompt {
-  position: absolute;
-  bottom: clamp(18px, 4vh, 34px);
-  padding: 8px 22px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 3px solid #b5dcff;
-  color: #8cc4f7;
-  font-family: "Fredoka", sans-serif;
-  font-size: clamp(0.95rem, 3.2vw, 1.2rem);
-  font-weight: 700;
-  letter-spacing: 2px;
-  box-shadow: 0 4px 14px rgba(150, 205, 255, 0.45);
-  animation: pulsePrompt 1.8s ease-in-out infinite;
-}
-
-/* --- Phase 4: Tenshi Kawaii Menu (Same Bubble Font & Pastel Outline) --- */
-#main-menu, #cosmetics-screen, #game-placeholder {
-  background: linear-gradient(180deg, #f5fbff 0%, #e1f2ff 100%);
-  padding: 20px;
-  z-index: 4;
-}
-
-.gingham-corners {
+.gingham {
   position: absolute;
   inset: 0;
   background-image:
@@ -166,145 +81,55 @@ html, body {
   pointer-events: none;
 }
 
-.menu-card {
+.card {
   position: relative;
   z-index: 2;
-  width: min(92vw, 420px);
+  width: min(90vw, 380px);
   background: rgba(255, 255, 255, 0.95);
   border: 4px solid #b8dfff;
   border-radius: 28px;
-  padding: 28px 22px;
+  padding: 28px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  box-shadow: 0 10px 30px rgba(155, 208, 255, 0.45);
+  gap: 12px;
+  box-shadow: 0 10px 28px rgba(155, 208, 255, 0.45);
 }
 
-.kawaii-heading {
-  font-family: "Fredoka", sans-serif;
-  font-size: clamp(2rem, 7vw, 2.7rem);
-  font-weight: 700;
+h1 {
+  font-size: 40px;
   color: #ffffff;
-  letter-spacing: 2px;
   -webkit-text-stroke: 3px #9ecff9;
   paint-order: stroke fill;
-  text-shadow: 0 4px 12px rgba(158, 207, 249, 0.55);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
 }
 
-.menu-buttons {
+button {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.kawaii-btn {
-  width: 100%;
-  padding: 14px 20px;
-  border-radius: 999px;
+  padding: 13px;
+  border-radius: 99px;
   border: 3.5px solid #9ecff9;
   background: #ffffff;
   color: #7ebcf2;
-  font-family: "Fredoka", sans-serif;
-  font-size: clamp(1.1rem, 4vw, 1.35rem);
+  font-family: 'Fredoka', sans-serif;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: 2px;
   box-shadow: 0 5px 0 #cce7ff;
   cursor: pointer;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
 }
 
-.kawaii-btn:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 #cce7ff;
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #cce7ff;
   background: #eef8ff;
 }
 
-.kawaii-btn.secondary {
-  border-color: #c7e3fc;
-  color: #96c5ee;
-  font-size: clamp(0.95rem, 3.4vw, 1.1rem);
-}
-
-.menu-status {
-  min-height: 20px;
+#status {
   color: #7ebcf2;
-  font-size: 0.95rem;
+  font-size: 14px;
   font-weight: 600;
-  text-align: center;
-  letter-spacing: 1px;
-}
-
-/* --- Cosmetics Grid --- */
-.cosmetic-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.cosmetic-item {
-  padding: 14px 10px;
-  border-radius: 18px;
-  border: 3px solid #b8dfff;
-  background: #f7fcff;
-  color: #7ebcf2;
-  font-family: "Fredoka", sans-serif;
-  font-size: 0.9rem;
-  font-weight: 700;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.cosmetic-item.selected {
-  background: #dff1ff;
-  border-color: #7ebcf2;
-}
-
-.cosmetic-item.locked {
-  opacity: 0.6;
-}
-
-.badge {
-  font-size: 0.7rem;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 2px solid #b8dfff;
-}
-
-/* --- Subtle CRT Scanlines --- */
-.crt-scanlines {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0) 0px,
-    rgba(255, 255, 255, 0) 2px,
-    rgba(0, 0, 0, 0.14) 3px,
-    rgba(0, 0, 0, 0.14) 4px
-  );
-  pointer-events: none;
-  z-index: 10;
-}
-
-@keyframes trackingRoll {
-  0% { top: 46%; opacity: 0.85; }
-  50% { top: 56%; opacity: 1; }
-  100% { top: 46%; opacity: 0.85; }
-}
-
-@keyframes vhsJitter {
-  0% { transform: translate(0, 0); }
-  50% { transform: translate(-3px, 2px); }
-  100% { transform: translate(3px, -2px); }
-}
-
-@keyframes pulsePrompt {
-  0%, 100% { transform: scale(1); opacity: 0.95; }
-  50% { transform: scale(1.04); opacity: 0.75; }
+  min-height: 20px;
+  margin-top: 4px;
 }
