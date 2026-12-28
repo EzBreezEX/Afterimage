@@ -1,324 +1,164 @@
 window.AfterimageWard = (function () {
-  let active = false;
-  let hp = 3;
-  let keysCollected = 0;
-  let keysNeeded = 2;
-  let flashlightOn = true;
-  let hiding = false;
-  let staticLevel = 0;
-  let hallucinationTimer = 0;
-  let hallucinationPassing = false;
+  let active = false, hp = 3, keys = 0, flash = true, hiding = false;
+  let staticLvl = 0, halluTimer = 0, halluActive = false;
+  let px = 1.5, py = 1.5, pAng = 0, fwd = 0, str = 0;
+  let map = [], items = [], canvas, ctx, sCanvas, sCtx, animId, lastT = 0;
+  const SIZE = 11, NEED = 2;
 
-  let px = 1.5;
-  let py = 1.5;
-  let pAngle = 0;
-  let moveForward = 0;
-  let moveStrafe = 0;
-
-  let map = [];
-  let mapSize = 11;
-  let items = [];
-  let canvas, ctx, staticCanvas, sCtx, animId;
-
-  function generateProceduralWard() {
-    map = [];
-    items = [];
-    for (let y = 0; y < mapSize; y++) {
+  function buildWard() {
+    map = []; items = [];
+    for (let y = 0; y < SIZE; y++) {
       const row = [];
-      for (let x = 0; x < mapSize; x++) {
-        if (x === 0 || y === 0 || x === mapSize - 1 || y === mapSize - 1) {
-          row.push(1);
-        } else if (x % 2 === 0 && y % 2 === 0) {
-          row.push(1);
-        } else {
-          row.push(Math.random() < 0.35 ? 2 : 0);
-        }
+      for (let x = 0; x < SIZE; x++) {
+        if (x === 0 || y === 0 || x === SIZE - 1 || y === SIZE - 1 || (x % 2 === 0 && y % 2 === 0)) row.push(1);
+        else row.push(Math.random() < 0.35 ? 2 : 0);
       }
       map.push(row);
     }
-
-    for (let y = 1; y < mapSize - 1; y += 2) {
-      for (let x = 1; x < mapSize - 1; x += 2) {
+    for (let y = 1; y < SIZE - 1; y += 2) {
+      for (let x = 1; x < SIZE - 1; x += 2) {
         map[y][x] = Math.random() < 0.3 ? 2 : 0;
-        if (x + 1 < mapSize - 1 && Math.random() < 0.65) map[y][x + 1] = 0;
-        if (y + 1 < mapSize - 1 && Math.random() < 0.65) map[y + 1][x] = 0;
+        if (x + 1 < SIZE - 1 && Math.random() < 0.65) map[y][x + 1] = 0;
+        if (y + 1 < SIZE - 1 && Math.random() < 0.65) map[y + 1][x] = 0;
       }
     }
-
-    map[1][1] = 0;
-    map[1][2] = 0;
-    map[2][1] = 0;
-    px = 1.5;
-    py = 1.5;
-    pAngle = 0;
-
-    const stationSpots = [[3, 1], [5, 5], [7, 3], [3, 7], [7, 7]];
-    let placedStations = 0;
-    for (const spot of stationSpots) {
-      const sx = spot.at(0);
-      const sy = spot.at(1);
-      if (placedStations < 3 && map[sy] && map[sy][sx] !== 1) {
-        map[sy][sx] = 3;
-        placedStations++;
-      }
-    }
-
-    const keySpots = [[9, 1], [1, 9], [7, 9], [9, 5]];
-    let placedKeys = 0;
-    for (const spot of keySpots) {
-      const kx = spot.at(0);
-      const ky = spot.at(1);
-      if (placedKeys < keysNeeded && map[ky]) {
-        map[ky][kx] = 2;
-        items.push({ x: kx + 0.5, y: ky + 0.5, collected: false });
-        placedKeys++;
-      }
-    }
-
-    map[mapSize - 2][mapSize - 2] = 4;
+    map[1][1] = 0; map[1][2] = 0; map[2][1] = 0;
+    px = 1.5; py = 1.5; pAng = 0;
+    [[3, 1], [5, 5], [7, 3]].forEach(p => { if (map[p[1]][p[0]] !== 1) map[p[1]][p[0]] = 3; });
+    [[9, 1], [1, 9]].forEach(p => { map[p[1]][p[0]] = 2; items.push({ x: p[0] + 0.5, y: p[1] + 0.5, got: false }); });
+    map[SIZE - 2][SIZE - 2] = 4;
   }
 
-  function updateHpHud() {
-    const hud = document.getElementById('hp-hud');
-    if (!hud) return;
-    const clamped = Math.max(0, Math.min(3, hp));
-    hud.src = './' + clamped + 'hp.png';
-  }
+  function msg(t) { const el = document.getElementById('ward-msg'); if (el) el.textContent = t; }
+  function hudHp() { const el = document.getElementById('hp-hud'); if (el) el.src = './' + Math.max(0, hp) + 'hp.png'; }
 
-  function setMsg(text) {
-    const el = document.getElementById('ward-msg');
-    if (el) el.textContent = text;
-  }
-
-  function isNearStation() {
-    const checks = [
-      [Math.floor(px), Math.floor(py)],
-      [Math.floor(px + Math.cos(pAngle) * 0.85), Math.floor(py + Math.sin(pAngle) * 0.85)]
-    ];
-    for (const c of checks) {
-      const cx = c.at(0);
-      const cy = c.at(1);
-      if (map[cy] && map[cy][cx] === 3) return true;
-    }
-    return false;
+  function nearStation() {
+    const fx = Math.floor(px + Math.cos(pAng) * 0.85), fy = Math.floor(py + Math.sin(pAng) * 0.85);
+    return map[Math.floor(py)][Math.floor(px)] === 3 || (map[fy] && map[fy][fx] === 3);
   }
 
   function toggleHide() {
-    if (!hiding && !isNearStation()) return;
+    if (!hiding && !nearStation()) return;
     hiding = !hiding;
-    const hideView = document.getElementById('second-person-view');
-    const hideBtn = document.getElementById('hide-btn');
-    if (hiding) {
-      if (hideView) hideView.classList.add('active');
-      if (hideBtn) hideBtn.textContent = 'STAND UP';
-      setMsg(flashlightOn ? 'TURN OFF FLASHLIGHT!' : 'COVERING EYES... STAY QUIET');
-    } else {
-      if (hideView) hideView.classList.remove('active');
-      if (hideBtn) hideBtn.textContent = 'HIDE';
-      setMsg('');
-    }
+    const v = document.getElementById('second-person-view'), b = document.getElementById('hide-btn');
+    if (v) v.classList.toggle('active', hiding);
+    if (b) b.textContent = hiding ? 'STAND UP' : 'HIDE';
+    msg(hiding ? (flash ? 'TURN OFF FLASHLIGHT!' : 'COVERING EYES...') : '');
   }
 
-  function damagePlayer(reason) {
-    hp = Math.max(0, hp - 1);
-    updateHpHud();
-    staticLevel = 0.25;
-    hallucinationPassing = false;
-    setMsg(reason);
-
-    if (hp <= 0) {
-      setTimeout(() => {
-        setMsg('UH OH.... HER MIND OVERWHELMED HER');
-        setTimeout(() => {
-          stop();
-          const menu = document.getElementById('menu');
-          if (menu) menu.classList.add('open');
-        }, 1800);
-      }, 400);
-    }
+  function hurt(why) {
+    hp = Math.max(0, hp - 1); hudHp(); staticLvl = 0.2; halluActive = false; msg(why);
+    if (hp <= 0) setTimeout(() => { msg('UH OH....'); setTimeout(() => { stop(); document.getElementById('menu').classList.add('open'); }, 1500); }, 400);
   }
 
   function update(dt) {
     if (!active || hp <= 0) return;
-
     if (!hiding) {
-      const speed = 2.6 * dt;
-      const dx = (Math.cos(pAngle) * moveForward - Math.sin(pAngle) * moveStrafe) * speed;
-      const dy = (Math.sin(pAngle) * moveForward + Math.cos(pAngle) * moveStrafe) * speed;
-
-      const nextX = px + dx;
-      const nextY = py + dy;
-      if (map[Math.floor(py)][Math.floor(nextX)] !== 1) px = nextX;
-      if (map[Math.floor(nextY)][Math.floor(px)] !== 1) py = nextY;
+      const sp = 2.6 * dt;
+      const nx = px + (Math.cos(pAng) * fwd - Math.sin(pAng) * str) * sp;
+      const ny = py + (Math.sin(pAng) * fwd + Math.cos(pAng) * str) * sp;
+      if (map[Math.floor(py)][Math.floor(nx)] !== 1) px = nx;
+      if (map[Math.floor(ny)][Math.floor(px)] !== 1) py = ny;
     }
-
-    const tile = map[Math.floor(py)] ? map[Math.floor(py)][Math.floor(px)] : 0;
-
-    for (const item of items) {
-      if (!item.collected && Math.hypot(px - item.x, py - item.y) < 0.65) {
-        if (tile === 2 && !flashlightOn) {
-          setMsg('TOO DARK TO SEE ITEM! TURN FLASHLIGHT ON');
-        } else {
-          item.collected = true;
-          keysCollected++;
-          setMsg('FOUND STAR KEY (' + keysCollected + '/' + keysNeeded + ') ★');
-        }
+    const tile = map[Math.floor(py)][Math.floor(px)];
+    items.forEach(it => {
+      if (!it.got && Math.hypot(px - it.x, py - it.y) < 0.65) {
+        if (tile === 2 && !flash) msg('TOO DARK! TURN FLASHLIGHT ON');
+        else { it.got = true; keys++; msg('STAR KEY (' + keys + '/' + NEED + ') ★'); }
       }
-    }
-
+    });
     if (tile === 4) {
-      if (keysCollected >= keysNeeded) {
-        setMsg('ESCAPED WARD SECTOR 01! ★');
-        setTimeout(() => {
-          generateProceduralWard();
-          keysCollected = 0;
-          setMsg('ENTERED WARD SECTOR 02...');
-        }, 1600);
-      } else {
-        setMsg('EXIT LOCKED — NEED ' + keysNeeded + ' STAR KEYS');
-      }
+      if (keys >= NEED) { msg('ESCAPED SECTOR 01! ★'); setTimeout(() => { buildWard(); keys = 0; msg('SECTOR 02...'); }, 1400); }
+      else msg('EXIT LOCKED — NEED ' + NEED + ' KEYS');
     }
+    const hb = document.getElementById('hide-btn');
+    if (hb) hb.classList.toggle('visible', hiding || nearStation());
 
-    const hideBtn = document.getElementById('hide-btn');
-    if (hideBtn) {
-      if (hiding || isNearStation()) {
-        hideBtn.classList.add('visible');
+    halluTimer += dt;
+    if (!halluActive && halluTimer > 9) { halluActive = true; halluTimer = 0; msg('STATIC! LIGHT OFF & HIDE!'); }
+    const hs = document.getElementById('hallucination-sprite');
+    if (halluActive) {
+      if (hs) hs.classList.add('passing');
+      if (hiding && !flash) {
+        staticLvl = Math.max(0.1, staticLvl - dt * 0.25); halluTimer += dt;
+        if (halluTimer > 4.5) { halluActive = false; halluTimer = 0; staticLvl = 0; if (hs) hs.classList.remove('passing'); msg('HALLUCINATION FADED...'); }
       } else {
-        hideBtn.classList.remove('visible');
-      }
-    }
-
-    hallucinationTimer += dt;
-    if (!hallucinationPassing && hallucinationTimer > 9) {
-      hallucinationPassing = true;
-      hallucinationTimer = 0;
-      setMsg('STATIC RISING! TURN OFF FLASHLIGHT & HIDE!');
-    }
-
-    const hallucinationSprite = document.getElementById('hallucination-sprite');
-    if (hallucinationPassing) {
-      if (hallucinationSprite) hallucinationSprite.classList.add('passing');
-      if (hiding && !flashlightOn) {
-        staticLevel = Math.max(0.15, staticLevel - dt * 0.25);
-        hallucinationTimer += dt;
-        if (hallucinationTimer > 4.5) {
-          hallucinationPassing = false;
-          hallucinationTimer = 0;
-          staticLevel = 0;
-          if (hallucinationSprite) hallucinationSprite.classList.remove('passing');
-          setMsg('THE HALLUCINATION FADED...');
-        }
-      } else {
-        staticLevel += dt * (flashlightOn ? 0.42 : 0.26);
-        if (staticLevel >= 1) {
-          if (hallucinationSprite) hallucinationSprite.classList.remove('passing');
-          damagePlayer(flashlightOn ? 'FLASHLIGHT DREW IT IN!' : 'CAUGHT IN THE OPEN!');
-        }
+        staticLvl += dt * (flash ? 0.42 : 0.26);
+        if (staticLvl >= 1) { if (hs) hs.classList.remove('passing'); hurt(flash ? 'FLASHLIGHT DREW IT IN!' : 'CAUGHT!'); }
       }
     } else {
-      if (hallucinationSprite) hallucinationSprite.classList.remove('passing');
-      if (tile === 2 && !flashlightOn) {
-        staticLevel = Math.min(0.65, staticLevel + dt * 0.12);
-      } else {
-        staticLevel = Math.max(0, staticLevel - dt * 0.2);
-      }
+      if (hs) hs.classList.remove('passing');
+      staticLvl = (tile === 2 && !flash) ? Math.min(0.65, staticLvl + dt * 0.12) : Math.max(0, staticLvl - dt * 0.2);
     }
   }
 
-  function render3DWard() {
-    const w = canvas.width;
-    const h = canvas.height;
-    const currentTile = map[Math.floor(py)] ? map[Math.floor(py)][Math.floor(px)] : 0;
-    const inDarkRoom = currentTile === 2;
-
-    ctx.fillStyle = inDarkRoom && !flashlightOn ? '#060911' : '#e6f5ff';
-    ctx.fillRect(0, 0, w, h / 2);
-    ctx.fillStyle = inDarkRoom && !flashlightOn ? '#090d18' : '#ffffff';
-    ctx.fillRect(0, h / 2, w, h / 2);
-
-    const numRays = 120;
-    const fov = Math.PI / 3;
-    const stripW = w / numRays;
-
-    for (let i = 0; i < numRays; i++) {
-      const rayAngle = pAngle - fov / 2 + (i / numRays) * fov;
-      const sin = Math.sin(rayAngle);
-      const cos = Math.cos(rayAngle);
-
-      let dist = 0;
-      let hitType = 0;
-      while (dist < 12) {
-        dist += 0.06;
-        const rx = Math.floor(px + cos * dist);
-        const ry = Math.floor(py + sin * dist);
-        const cell = map[ry] ? map[ry][rx] : 1;
-        if (cell === 1 || cell === 3 || cell === 4) {
-          hitType = cell;
-          break;
-        }
-      }
-
-      const correctedDist = dist * Math.cos(rayAngle - pAngle);
-      const wallH = Math.min(h * 1.4, h / Math.max(0.2, correctedDist));
-      const top = (h - wallH) / 2;
-
-      if (hitType === 3) {
-        ctx.fillStyle = '#9ecff9';
-      } else if (hitType === 4) {
-        ctx.fillStyle = '#ffe699';
-      } else {
-        ctx.fillStyle = i % 2 === 0 ? '#cce7ff' : '#d9eeff';
-      }
-      ctx.fillRect(i * stripW, top, stripW + 1, wallH);
-
-      let darkness = Math.min(0.95, correctedDist / 10);
-      if (inDarkRoom) {
-        darkness = flashlightOn ? Math.min(0.88, correctedDist / 6.5) : 0.96;
-      } else if (!flashlightOn) {
-        darkness = Math.min(0.92, correctedDist / 5.5);
-      }
-
-      ctx.fillStyle = 'rgba(8, 14, 28,' + darkness + ')';
-      ctx.fillRect(i * stripW, top, stripW + 1, wallH);
+  function render() {
+    const w = canvas.width, h = canvas.height, dark = map[Math.floor(py)][Math.floor(px)] === 2;
+    ctx.fillStyle = dark && !flash ? '#060911' : '#e6f5ff'; ctx.fillRect(0, 0, w, h / 2);
+    ctx.fillStyle = dark && !flash ? '#090d18' : '#ffffff'; ctx.fillRect(0, h / 2, w, h / 2);
+    const rays = 110, fov = Math.PI / 3, sw = w / rays;
+    for (let i = 0; i < rays; i++) {
+      const ra = pAng - fov / 2 + (i / rays) * fov, sin = Math.sin(ra), cos = Math.cos(ra);
+      let d = 0, hit = 1;
+      while (d < 12) { d += 0.07; const c = map[Math.floor(py + sin * d)][Math.floor(px + cos * d)]; if (c === 1 || c === 3 || c === 4) { hit = c; break; } }
+      const wh = Math.min(h * 1.4, h / Math.max(0.2, d * Math.cos(ra - pAng))), top = (h - wh) / 2;
+      ctx.fillStyle = hit === 3 ? '#9ecff9' : hit === 4 ? '#ffe699' : (i % 2 === 0 ? '#cce7ff' : '#d9eeff');
+      ctx.fillRect(i * sw, top, sw + 1, wh);
+      let fog = dark ? (flash ? Math.min(0.88, d / 6.5) : 0.96) : (flash ? Math.min(0.95, d / 10) : Math.min(0.92, d / 5.5));
+      ctx.fillStyle = 'rgba(8,14,28,' + fog + ')'; ctx.fillRect(i * sw, top, sw + 1, wh);
     }
-
-    for (const item of items) {
-      if (item.collected) continue;
-      const dx = item.x - px;
-      const dy = item.y - py;
-      const dist = Math.hypot(dx, dy);
-      let angleDiff = Math.atan2(dy, dx) - pAngle;
-      while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
-      while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
-
-      if (Math.abs(angleDiff) < fov * 0.6 && dist < 8) {
-        if (!inDarkRoom || flashlightOn) {
-          const sx = (0.5 + angleDiff / fov) * w;
-          const sy = h * 0.56;
-          const size = Math.min(64, 180 / Math.max(0.5, dist));
-          ctx.fillStyle = '#fff5b8';
-          ctx.font = 'bold ' + Math.floor(size) + 'px Fredoka, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('★', sx, sy);
-        }
+    items.forEach(it => {
+      if (it.got) return;
+      const dist = Math.hypot(it.x - px, it.y - py);
+      let ad = Math.atan2(it.y - py, it.x - px) - pAng;
+      while (ad > Math.PI) ad -= Math.PI * 2; while (ad < -Math.PI) ad += Math.PI * 2;
+      if (Math.abs(ad) < fov * 0.6 && dist < 8 && (!dark || flash)) {
+        ctx.fillStyle = '#fff5b8'; ctx.font = 'bold ' + Math.min(60, Math.floor(170 / Math.max(0.5, dist))) + 'px Fredoka, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText('★', (0.5 + ad / fov) * w, h * 0.56);
       }
-    }
-
-    if (flashlightOn) {
-      const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.14, w / 2, h / 2, w * 0.55);
-      grad.addColorStop(0, 'rgba(255,255,255,0)');
-      grad.addColorStop(1, 'rgba(6, 12, 24, 0.45)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+    });
+    sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+    if (staticLvl > 0.02) {
+      const img = sCtx.createImageData(sCanvas.width, sCanvas.height), d = img.data, a = Math.floor(staticLvl * 220);
+      for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = v; d[i + 1] = v; d[i + 2] = 255; d[i + 3] = Math.random() < staticLvl ? a : 0; }
+      sCtx.putImageData(img, 0, 0);
     }
   }
 
-  function renderStaticOverlay() {
-    if (!sCtx) return;
-    sCtx.clearRect(0, 0, staticCanvas.width, staticCanvas.height);
-    if (staticLevel <= 0.02) return;
+  function loop(now) { if (!active) return; update(Math.min(0.05, (now - lastT) / 1000 || 0.016)); lastT = now; render(); animId = requestAnimationFrame(loop); }
 
-    const w = staticCanvas.width;
-    const h = staticCanvas.height;
-    const img = sCtx.createImageData(w, h);
-    const d = img.data;
+  function bind() {
+    const jz = document.getElementById('joy-zone'), lz = document.getElementById('look-zone'), fb = document.getElementById('flash-btn');
+    let js = null, lx = null;
+    if (jz) {
+      jz.ontouchstart = e => { const t = e.touches.item(0); if (t) js = { x: t.clientX, y: t.clientY }; };
+      jz.ontouchmove = e => { const t = e.touches.item(0); if (js && t) { str = Math.max(-1, Math.min(1, (t.clientX - js.x) / 36)); fwd = Math.max(-1, Math.min(1, -(t.clientY - js.y) / 36)); } };
+      jz.ontouchend = () => { js = null; fwd = 0; str = 0; };
+    }
+    if (lz) {
+      lz.ontouchstart = e => { const t = e.touches.item(0); if (t) lx = t.clientX; };
+      lz.ontouchmove = e => { const t = e.touches.item(0); if (lx !== null && t) { pAng += (t.clientX - lx) * 0.008; lx = t.clientX; } };
+      lz.ontouchend = () => { lx = null; };
+    }
+    if (fb) fb.onclick = () => { flash = !flash; fb.textContent = flash ? 'LIGHT: ON' : 'LIGHT: OFF'; fb.classList.toggle('off', !flash); };
+    const hb = document.getElementById('hide-btn'), qb = document.getElementById('ward-quit-btn');
+    if (hb) hb.onclick = toggleHide;
+    if (qb) qb.onclick = () => { stop(); document.getElementById('menu').classList.add('open'); };
+  }
+
+  function start() {
+    canvas = document.getElementById('ward-canvas'); sCanvas = document.getElementById('ward-static');
+    if (!canvas || !sCanvas) return;
+    canvas.width = 480; canvas.height = 270; sCanvas.width = 160; sCanvas.height = 90;
+    ctx = canvas.getContext('2d'); sCtx = sCanvas.getContext('2d');
+    hp = 3; keys = 0; flash = true; hiding = false; staticLvl = 0; halluTimer = 0; halluActive = false;
+    hudHp(); buildWard(); bind();
+    document.getElementById('second-person-view').classList.remove('active');
+    document.getElementById('ward-screen').classList.add('active');
+    msg('FIND 2 STAR KEYS ★ — HIDE AT BLUE STATIONS');
+    active = true; lastT = performance.now(); animId = requestAnimationFrame(loop);
+  }
+
+  function stop() { active = false; if (animId) cancelAnimationFrame(animId); document.getElementById('ward-screen').classList.remove('active'); }
+  return { start, stop };
+})();
