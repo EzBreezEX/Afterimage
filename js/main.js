@@ -1,8 +1,7 @@
-// Build font URL safely via string join so it never gets stripped
 (function loadBubbleFont() {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'https://' + 'https://googleapis.com';
+  link.href = ['https://fonts', '.googleapis', '.com/css2?family=Fredoka:wght@600;700&display=swap'].join('');
   document.head.appendChild(link);
 })();
 
