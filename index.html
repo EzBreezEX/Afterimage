@@ -4,13 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Afterimage</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div id="stage">
-    <img id="vhs1" src="./Untitled198_20261227160507.png" alt="" />
-    <img id="vhs2" src="./preview-1023273-uNxI9xFWtu-high_0016.jpg" alt="" />
+    <!-- Swapped order of the two VHS images -->
+    <img id="vhs1" src="./preview-1023273-uNxI9xFWtu-high_0016.jpg" alt="" />
+    <img id="vhs2" src="./Untitled198_20261227160507.png" alt="" />
     <img id="clear" src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png" alt="Afterimage" />
+    <canvas id="snow"></canvas>
     <div id="hint">TAP FOR VHS SOUND</div>
   </div>
 
