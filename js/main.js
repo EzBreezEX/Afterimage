@@ -18,32 +18,33 @@ const btnExit = document.getElementById("btn-exit");
 const btnBackMenu = document.getElementById("btn-back-menu");
 const btnPlaceholderBack = document.getElementById("btn-placeholder-back");
 
-const ctx = staticCanvas.getContext("2d");
+const ctx = staticCanvas ? staticCanvas.getContext("2d") : null;
 let staticAnimId = null;
 let introFinished = false;
 
 function resizeCanvas() {
-  staticCanvas.width = Math.floor(window.innerWidth / 2);
-  staticCanvas.height = Math.floor(window.innerHeight / 2);
+  if (!staticCanvas) return;
+  staticCanvas.width = Math.max(160, Math.floor(window.innerWidth / 3));
+  staticCanvas.height = Math.max(160, Math.floor(window.innerHeight / 3));
 }
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
-// Render dark VHS grain & tracking noise (Frame 1 & Frame 2)
 function renderStatic() {
+  if (!ctx || !staticCanvas || introFinished) return;
   const w = staticCanvas.width;
   const h = staticCanvas.height;
   const imgData = ctx.createImageData(w, h);
   const data = imgData.data;
 
   for (let i = 0; i < data.length; i += 4) {
-    const grain = Math.random() * 58;
-    const isTrackingBand = Math.random() > 0.985;
-    const val = isTrackingBand ? 180 + Math.random() * 75 : grain;
+    const grain = Math.random() * 65;
+    const isBand = Math.random() > 0.985;
+    const val = isBand ? 185 + Math.random() * 70 : grain;
 
     data[i] = val;
-    data[i + 1] = val + (isTrackingBand ? 10 : 4);
-    data[i + 2] = val + (isTrackingBand ? 20 : 8);
+    data[i + 1] = Math.min(255, val + (isBand ? 12 : 4));
+    data[i + 2] = Math.min(255, val + (isBand ? 24 : 10));
     data[i + 3] = 255;
   }
 
@@ -52,91 +53,108 @@ function renderStatic() {
 }
 
 function showScreen(target) {
-  [vhsIntro, titleScreen, mainMenu, cosmeticsScreen, gamePlaceholder].forEach((s) => {
-    s.classList.remove("active");
+  [vhsIntro, titleScreen, mainMenu, cosmeticsScreen, gamePlaceholder].forEach((screen) => {
+    if (screen) screen.classList.remove("active");
   });
-  target.classList.add("active");
-}
-
-// Sequence: Frame 1 (Black PLAY static) -> Frame 2 (Dark silhouette glitch) -> Frame 3 (Full-screen title)
-function runEntrySequence() {
-  introFinished = false;
-  ghostSilhouette.classList.remove("visible");
-  showScreen(vhsIntro);
-  renderStatic();
-
-  // At 1.3s: Dark silhouette burns through the VHS static (Frame 2)
-  setTimeout(() => {
-    if (introFinished) return;
-    ghostSilhouette.classList.add("visible");
-    sound.playStaticBurst(1.1);
-  }, 1300);
-
-  // At 2.5s: Snap cleanly to the full-screen pastel Afterimage card (Frame 3)
-  setTimeout(() => {
-    finishIntro();
-  }, 2500);
+  if (target) target.classList.add("active");
 }
 
 function finishIntro() {
   if (introFinished) return;
   introFinished = true;
-  cancelAnimationFrame(staticAnimId);
-  ghostSilhouette.classList.remove("visible");
+  if (staticAnimId) cancelAnimationFrame(staticAnimId);
+  if (ghostSilhouette) ghostSilhouette.classList.remove("visible");
   showScreen(titleScreen);
-  sound.startMusicBox();
+  try {
+    sound.startMusicBox();
+  } catch (_) {}
 }
 
-// Allow tapping during VHS intro to skip straight to full title card
-vhsIntro.addEventListener("click", () => {
-  sound.init();
-  finishIntro();
-});
+function runEntrySequence() {
+  introFinished = false;
+  if (ghostSilhouette) ghostSilhouette.classList.remove("visible");
+  showScreen(vhsIntro);
+  renderStatic();
 
-// Tapping the full-screen Afterimage title opens the Main Menu
-titleCardBtn.addEventListener("click", () => {
-  sound.init();
-  sound.startMusicBox();
-  menuStatus.textContent = "";
-  showScreen(mainMenu);
-});
+  // Frame 2: Dark silhouette burns through the VHS static at 1.3s
+  setTimeout(() => {
+    if (introFinished) return;
+    if (ghostSilhouette) ghostSilhouette.classList.add("visible");
+    try {
+      sound.playStaticBurst(1.1);
+    } catch (_) {}
+  }, 1300);
 
-// Main Menu Actions
-btnStart.addEventListener("click", () => {
-  sound.stopMusicBox();
-  showScreen(gamePlaceholder);
-});
+  // Frame 3: Snap to full-screen Afterimage title card at 2.6s
+  setTimeout(() => {
+    finishIntro();
+  }, 2600);
+}
 
-btnSave.addEventListener("click", () => {
-  const saveData = {
-    sector: 1,
-    outfit: localStorage.getItem("afterimage_outfit") || "default",
-    savedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-  };
-  localStorage.setItem("afterimage_save", JSON.stringify(saveData));
-  menuStatus.textContent = `SAVED AT ${saveData.savedAt} ♪`;
-});
+if (vhsIntro) {
+  vhsIntro.addEventListener("click", () => {
+    try { sound.init(); } catch (_) {}
+    finishIntro();
+  });
+}
 
-btnCosmetics.addEventListener("click", () => {
-  showScreen(cosmeticsScreen);
-});
+if (titleCardBtn) {
+  titleCardBtn.addEventListener("click", () => {
+    try {
+      sound.init();
+      sound.startMusicBox();
+    } catch (_) {}
+    if (menuStatus) menuStatus.textContent = "";
+    showScreen(mainMenu);
+  });
+}
 
-btnExit.addEventListener("click", () => {
-  sound.stopMusicBox();
-  runEntrySequence();
-});
+if (btnStart) {
+  btnStart.addEventListener("click", () => {
+    try { sound.stopMusicBox(); } catch (_) {}
+    showScreen(gamePlaceholder);
+  });
+}
 
-btnBackMenu.addEventListener("click", () => {
-  menuStatus.textContent = "";
-  showScreen(mainMenu);
-});
+if (btnSave) {
+  btnSave.addEventListener("click", () => {
+    const saveData = {
+      sector: 1,
+      outfit: localStorage.getItem("afterimage_outfit") || "default",
+      savedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+    localStorage.setItem("afterimage_save", JSON.stringify(saveData));
+    if (menuStatus) menuStatus.textContent = `SAVED AT ${saveData.savedAt} ♪`;
+  });
+}
 
-btnPlaceholderBack.addEventListener("click", () => {
-  sound.startMusicBox();
-  showScreen(mainMenu);
-});
+if (btnCosmetics) {
+  btnCosmetics.addEventListener("click", () => {
+    showScreen(cosmeticsScreen);
+  });
+}
 
-// Cosmetics selection preview
+if (btnExit) {
+  btnExit.addEventListener("click", () => {
+    try { sound.stopMusicBox(); } catch (_) {}
+    runEntrySequence();
+  });
+}
+
+if (btnBackMenu) {
+  btnBackMenu.addEventListener("click", () => {
+    if (menuStatus) menuStatus.textContent = "";
+    showScreen(mainMenu);
+  });
+}
+
+if (btnPlaceholderBack) {
+  btnPlaceholderBack.addEventListener("click", () => {
+    try { sound.startMusicBox(); } catch (_) {}
+    showScreen(mainMenu);
+  });
+}
+
 document.querySelectorAll(".cosmetic-item").forEach((item) => {
   item.addEventListener("click", () => {
     if (item.classList.contains("locked")) return;
@@ -146,8 +164,8 @@ document.querySelectorAll(".cosmetic-item").forEach((item) => {
   });
 });
 
-// Unlock Web Audio on first tap anywhere
-document.body.addEventListener("pointerdown", () => sound.init(), { once: true });
+document.body.addEventListener("pointerdown", () => {
+  try { sound.init(); } catch (_) {}
+}, { once: true });
 
-// Boot!
 runEntrySequence();
