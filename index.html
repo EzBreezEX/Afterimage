@@ -59,7 +59,7 @@
     #layer-static {
       z-index: 1;
       opacity: 1;
-      animation: tapeHumJitter 0.22s infinite steps(2);
+      animation: tapeHumJitter 0.2s infinite steps(2);
     }
 
     /* Layer 2: Dark Ghost Title Silhouette (Slowly fades in over 2.4s) */
@@ -71,7 +71,7 @@
 
     #layer-ghost.fade-in {
       opacity: 1;
-      animation: tapeHumJitter 0.18s infinite steps(2);
+      animation: tapeHumJitter 0.16s infinite steps(2);
     }
 
     /* Layer 3: Full Clear Pastel Title Card (Slowly fades in over 2.6s) */
@@ -85,6 +85,23 @@
       opacity: 1;
     }
 
+    /* Live animated VHS snow grain overlay so the tape feels alive */
+    #live-grain {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      opacity: 0.35;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      transition: opacity 2.2s ease;
+    }
+
+    #live-grain.faded {
+      opacity: 0;
+    }
+
     /* Subtle bottom hint for sound / entering */
     #bottom-hint {
       position: absolute;
@@ -94,7 +111,7 @@
       z-index: 6;
       padding: 8px 22px;
       border-radius: 999px;
-      background: rgba(15, 18, 26, 0.72);
+      background: rgba(15, 18, 26, 0.75);
       border: 2px solid rgba(181, 220, 255, 0.45);
       color: #cce7ff;
       font-family: "Fredoka", sans-serif;
@@ -289,6 +306,7 @@
       <img id="layer-static" class="layer-img" src="./Untitled198_20261227160507.png" alt="" />
       <img id="layer-ghost" class="layer-img" src="./preview-1023273-uNxI9xFWtu-high_0016.jpg" alt="" />
       <img id="layer-clear" class="layer-img" src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png" alt="Afterimage" />
+      <canvas id="live-grain"></canvas>
       <div id="bottom-hint">TAP SCREEN FOR VHS AUDIO</div>
     </section>
 
@@ -339,20 +357,3 @@
       <div class="menu-card">
         <h2 class="kawaii-heading">WARD SECTOR 01</h2>
         <p class="menu-status">Ready for Milestone 2: 3D Procedural Ward &amp; Flashlight.</p>
-        <button id="btn-placeholder-back" class="kawaii-btn secondary" type="button">MENU</button>
-      </div>
-    </section>
-
-    <div class="crt-scanlines"></div>
-  </div>
-
-  <script>
-    class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.musicInterval = null;
-        this.staticSource = null;
-        this.staticGain = null;
-      }
-      init() {
-        if (!this.ctx) {
