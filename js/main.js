@@ -4,6 +4,11 @@ const stage = document.getElementById('stage');
 const menu = document.getElementById('menu');
 const hint = document.getElementById('hint');
 const status = document.getElementById('status');
+const snow = document.getElementById('snow');
+const sCtx = snow.getContext('2d');
+
+snow.width = 160;
+snow.height = 120;
 
 let audioCtx = null;
 let staticSrc = null;
@@ -11,6 +16,24 @@ let musicTimer = null;
 let audioOn = false;
 let ready = false;
 let timers = [];
+let snowAnim = null;
+
+function renderSnow() {
+  if (ready) return;
+  const w = snow.width;
+  const h = snow.height;
+  const img = sCtx.createImageData(w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.random() > 0.68 ? Math.floor(Math.random() * 220) : 0;
+    d[i] = v;
+    d[i + 1] = v;
+    d[i + 2] = v;
+    d[i + 3] = 255;
+  }
+  sCtx.putImageData(img, 0, 0);
+  snowAnim = requestAnimationFrame(renderSnow);
+}
 
 function initAudio() {
   if (!audioCtx) {
@@ -83,16 +106,19 @@ function stopMusic() {
 function startIntro() {
   timers.forEach((id) => clearTimeout(id));
   timers = [];
+  if (snowAnim) cancelAnimationFrame(snowAnim);
   stopStatic();
   stopMusic();
 
   ready = false;
   vhs2.style.opacity = 0;
   clear.style.opacity = 0;
+  snow.classList.remove('faded');
   menu.classList.remove('open');
   status.textContent = '';
   hint.textContent = audioOn ? 'TUNING SIGNAL...' : 'TAP FOR VHS SOUND';
 
+  renderSnow();
   if (audioOn) playStatic();
 
   timers.push(setTimeout(() => {
@@ -101,10 +127,12 @@ function startIntro() {
 
   timers.push(setTimeout(() => {
     clear.style.opacity = 1;
+    snow.classList.add('faded');
   }, 3900));
 
   timers.push(setTimeout(() => {
     ready = true;
+    if (snowAnim) cancelAnimationFrame(snowAnim);
     hint.textContent = 'TAP TITLE TO ENTER';
     if (audioOn) startMusic();
   }, 6400));
