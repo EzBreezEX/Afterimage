@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Afterimage</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="crt-wrapper">
+    <!-- Phase 1: 1990s Blue VCR Screen -->
+    <section id="vcr-screen" class="screen active">
+      <div class="vcr-top">
+        <span class="vcr-text">PLAY &#9654;</span>
+        <span class="vcr-text">SP</span>
+      </div>
+      <div class="vcr-center-hint">TAP TO SKIP</div>
+      <div class="vcr-bottom">
+        <span id="vcr-clock" class="vcr-text">1. 1.2000 00:00:01</span>
+      </div>
+    </section>
+
+    <!-- Phase 2: VHS Static & Chromatic Aberration Glitch -->
+    <canvas id="static-canvas"></canvas>
+
+    <!-- Phase 3: Tenshi Kawaii Title Screen -->
+    <section id="title-screen" class="screen">
+      <div class="pastel-bg-grid"></div>
+      <div class="logo-container">
+        <img
+          id="game-logo"
+          src="./d021c9d5-034a-484a-a8d2-e591cc694a4d.png"
+          alt="Afterimage"
+        />
+      </div>
+      <button id="start-btn" type="button">TAP TO START</button>
+      <p class="audio-note">SOUND ON RECOMMENDED</p>
+    </section>
+
+    <!-- Placeholder for Milestone 2 (3D Mental Ward) -->
+    <section id="game-placeholder" class="screen">
+      <div class="placeholder-box">
+        <h2>WARD SECTOR 01</h2>
+        <p>Procedural hallway &amp; flashlight system ready for Milestone 2.</p>
+      </div>
+    </section>
+
+    <!-- Persistent Subtle CRT Scanlines -->
+    <div class="crt-scanlines"></div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
