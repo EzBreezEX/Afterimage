@@ -9,14 +9,12 @@ window.AfterimageWard = (function () {
   let hallucinationTimer = 0;
   let hallucinationPassing = false;
 
-  // Player state on a 2D raycast/3D-projected grid (runs at 60 FPS on any phone with zero external engine crashes!)
   let px = 1.5;
   let py = 1.5;
   let pAngle = 0;
   let moveForward = 0;
   let moveStrafe = 0;
 
-  // Map legend: 1 = pastel wall, 0 = lit hall, 2 = dark room, 3 = nurse hiding station, 4 = exit door
   let map = [];
   let mapSize = 11;
   let items = [];
@@ -39,7 +37,6 @@ window.AfterimageWard = (function () {
       map.push(row);
     }
 
-    // Carve open walkways & place nurse stations (3)
     for (let y = 1; y < mapSize - 1; y += 2) {
       for (let x = 1; x < mapSize - 1; x += 2) {
         map[y][x] = Math.random() < 0.3 ? 2 : 0;
@@ -48,7 +45,6 @@ window.AfterimageWard = (function () {
       }
     }
 
-    // Safe start tile
     map[1][1] = 0;
     map[1][2] = 0;
     map[2][1] = 0;
@@ -56,20 +52,22 @@ window.AfterimageWard = (function () {
     py = 1.5;
     pAngle = 0;
 
-    // Place 3 Nurse Hiding Stations
     const stationSpots = [[3, 1], [5, 5], [7, 3], [3, 7], [7, 7]];
     let placedStations = 0;
-    for (const [sx, sy] of stationSpots) {
+    for (const spot of stationSpots) {
+      const sx = spot.at(0);
+      const sy = spot.at(1);
       if (placedStations < 3 && map[sy] && map[sy][sx] !== 1) {
         map[sy][sx] = 3;
         placedStations++;
       }
     }
 
-    // Place 2 Star Keys inside dark/far rooms
     const keySpots = [[9, 1], [1, 9], [7, 9], [9, 5]];
     let placedKeys = 0;
-    for (const [kx, ky] of keySpots) {
+    for (const spot of keySpots) {
+      const kx = spot.at(0);
+      const ky = spot.at(1);
       if (placedKeys < keysNeeded && map[ky]) {
         map[ky][kx] = 2;
         items.push({ x: kx + 0.5, y: ky + 0.5, collected: false });
@@ -77,7 +75,6 @@ window.AfterimageWard = (function () {
       }
     }
 
-    // Place Exit Door at far corner
     map[mapSize - 2][mapSize - 2] = 4;
   }
 
@@ -98,7 +95,9 @@ window.AfterimageWard = (function () {
       [Math.floor(px), Math.floor(py)],
       [Math.floor(px + Math.cos(pAngle) * 0.85), Math.floor(py + Math.sin(pAngle) * 0.85)]
     ];
-    for (const [cx, cy] of checks) {
+    for (const c of checks) {
+      const cx = c.at(0);
+      const cy = c.at(1);
       if (map[cy] && map[cy][cx] === 3) return true;
     }
     return false;
@@ -142,7 +141,6 @@ window.AfterimageWard = (function () {
   function update(dt) {
     if (!active || hp <= 0) return;
 
-    // Movement when not hiding
     if (!hiding) {
       const speed = 2.6 * dt;
       const dx = (Math.cos(pAngle) * moveForward - Math.sin(pAngle) * moveStrafe) * speed;
@@ -156,7 +154,6 @@ window.AfterimageWard = (function () {
 
     const tile = map[Math.floor(py)] ? map[Math.floor(py)][Math.floor(px)] : 0;
 
-    // Check Star Key pickups
     for (const item of items) {
       if (!item.collected && Math.hypot(px - item.x, py - item.y) < 0.65) {
         if (tile === 2 && !flashlightOn) {
@@ -169,7 +166,6 @@ window.AfterimageWard = (function () {
       }
     }
 
-    // Check Exit Door
     if (tile === 4) {
       if (keysCollected >= keysNeeded) {
         setMsg('ESCAPED WARD SECTOR 01! ★');
@@ -183,7 +179,6 @@ window.AfterimageWard = (function () {
       }
     }
 
-    // Show/hide HIDE button near nurse station
     const hideBtn = document.getElementById('hide-btn');
     if (hideBtn) {
       if (hiding || isNearStation()) {
@@ -193,7 +188,6 @@ window.AfterimageWard = (function () {
       }
     }
 
-    // Hallucination & Static Escalation
     hallucinationTimer += dt;
     if (!hallucinationPassing && hallucinationTimer > 9) {
       hallucinationPassing = true;
@@ -205,7 +199,6 @@ window.AfterimageWard = (function () {
     if (hallucinationPassing) {
       if (hallucinationSprite) hallucinationSprite.classList.add('passing');
       if (hiding && !flashlightOn) {
-        // Safe while hiding with flashlight off
         staticLevel = Math.max(0.15, staticLevel - dt * 0.25);
         hallucinationTimer += dt;
         if (hallucinationTimer > 4.5) {
@@ -216,7 +209,6 @@ window.AfterimageWard = (function () {
           setMsg('THE HALLUCINATION FADED...');
         }
       } else {
-        // Exposed or flashlight is ON during hallucination!
         staticLevel += dt * (flashlightOn ? 0.42 : 0.26);
         if (staticLevel >= 1) {
           if (hallucinationSprite) hallucinationSprite.classList.remove('passing');
@@ -239,13 +231,11 @@ window.AfterimageWard = (function () {
     const currentTile = map[Math.floor(py)] ? map[Math.floor(py)][Math.floor(px)] : 0;
     const inDarkRoom = currentTile === 2;
 
-    // Flat unlit Tenshi-Kawaii ceiling & floor
     ctx.fillStyle = inDarkRoom && !flashlightOn ? '#060911' : '#e6f5ff';
     ctx.fillRect(0, 0, w, h / 2);
     ctx.fillStyle = inDarkRoom && !flashlightOn ? '#090d18' : '#ffffff';
     ctx.fillRect(0, h / 2, w, h / 2);
 
-    // Fast 3D Raycaster for crisp pastel gingham walls & nurse stations
     const numRays = 120;
     const fov = Math.PI / 3;
     const stripW = w / numRays;
@@ -272,17 +262,15 @@ window.AfterimageWard = (function () {
       const wallH = Math.min(h * 1.4, h / Math.max(0.2, correctedDist));
       const top = (h - wallH) / 2;
 
-      // Flat pastel palette (Baby-blue walls, soft mint-blue nurse stations, star-gold exit)
       if (hitType === 3) {
-        ctx.fillStyle = '#9ecff9'; // Nurse Hiding Station
+        ctx.fillStyle = '#9ecff9';
       } else if (hitType === 4) {
-        ctx.fillStyle = '#ffe699'; // Ward Exit Door
+        ctx.fillStyle = '#ffe699';
       } else {
-        ctx.fillStyle = i % 2 === 0 ? '#cce7ff' : '#d9eeff'; // Gingham wall strips
+        ctx.fillStyle = i % 2 === 0 ? '#cce7ff' : '#d9eeff';
       }
       ctx.fillRect(i * stripW, top, stripW + 1, wallH);
 
-      // Distance / Darkness Fog (Pitch dark if dark room & flashlight is OFF)
       let darkness = Math.min(0.95, correctedDist / 10);
       if (inDarkRoom) {
         darkness = flashlightOn ? Math.min(0.88, correctedDist / 6.5) : 0.96;
@@ -294,7 +282,6 @@ window.AfterimageWard = (function () {
       ctx.fillRect(i * stripW, top, stripW + 1, wallH);
     }
 
-    // Draw glowing Star Keys in 3D view
     for (const item of items) {
       if (item.collected) continue;
       const dx = item.x - px;
@@ -306,3 +293,32 @@ window.AfterimageWard = (function () {
 
       if (Math.abs(angleDiff) < fov * 0.6 && dist < 8) {
         if (!inDarkRoom || flashlightOn) {
+          const sx = (0.5 + angleDiff / fov) * w;
+          const sy = h * 0.56;
+          const size = Math.min(64, 180 / Math.max(0.5, dist));
+          ctx.fillStyle = '#fff5b8';
+          ctx.font = 'bold ' + Math.floor(size) + 'px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('★', sx, sy);
+        }
+      }
+    }
+
+    if (flashlightOn) {
+      const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.14, w / 2, h / 2, w * 0.55);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(1, 'rgba(6, 12, 24, 0.45)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  function renderStaticOverlay() {
+    if (!sCtx) return;
+    sCtx.clearRect(0, 0, staticCanvas.width, staticCanvas.height);
+    if (staticLevel <= 0.02) return;
+
+    const w = staticCanvas.width;
+    const h = staticCanvas.height;
+    const img = sCtx.createImageData(w, h);
+    const d = img.data;
