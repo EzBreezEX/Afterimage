@@ -1,3 +1,11 @@
+// Inject Google Font cleanly via JS so URL never breaks
+(function loadBubbleFont() {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://googleapis.com';
+  document.head.appendChild(link);
+})();
+
 const titleScreen = document.getElementById('title-screen');
 const menu = document.getElementById('menu');
 const status = document.getElementById('status');
@@ -5,14 +13,12 @@ const status = document.getElementById('status');
 let audioCtx = null;
 let musicTimer = null;
 
-// Try native landscape screen lock when supported on Android Chrome
 function requestLandscape() {
   if (screen.orientation && screen.orientation.lock) {
     screen.orientation.lock('landscape').catch(() => {});
   }
 }
 
-// Sweet, dreamy Tenshi-Kawaii celesta/music-box melody (major 7th & twinkling arpeggios)
 function startMusic() {
   if (!audioCtx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -23,12 +29,12 @@ function startMusic() {
   }
   if (!audioCtx || musicTimer) return;
 
-  // Bright, airy pastel chord progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+  // Dreamy, bright Tenshi-Kawaii celesta arpeggio
   const melody = [
-    659.25, 783.99, 1046.50, 987.77, // E5 G5 C6 B5
-    783.99, 880.00, 1174.66, 1046.50, // G5 A5 D6 C6
-    587.33, 698.46, 880.00, 783.99,  // D5 F5 A5 G5
-    659.25, 783.99, 987.77, 1046.50  // E5 G5 B5 C6
+    659.25, 783.99, 1046.50, 987.77,
+    783.99, 880.00, 1174.66, 1046.50,
+    587.33, 698.46, 880.00, 783.99,
+    659.25, 783.99, 987.77, 1046.50
   ];
   let step = 0;
 
@@ -37,7 +43,6 @@ function startMusic() {
     const now = audioCtx.currentTime;
     const freq = melody[step % melody.length];
 
-    // Main bell tone
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine';
@@ -47,7 +52,6 @@ function startMusic() {
     gain.gain.exponentialRampToValueAtTime(0.075, now + 0.03);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
 
-    // Soft octave shimmer
     const shimmer = audioCtx.createOscillator();
     const shimmerGain = audioCtx.createGain();
     shimmer.type = 'triangle';
@@ -108,4 +112,3 @@ document.getElementById('exitBtn').onclick = () => {
 };
 
 requestLandscape();
-
